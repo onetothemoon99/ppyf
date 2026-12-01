@@ -6167,3 +6167,6 @@
 - 2026-12-01 — RollingSnowman: ของแต่งหัวอื่นลอยเหมือนมงกุฎ → ตั้ง AccPos (x0, z-1.8) บน MountTemplates + MountPreviewModels: FlowerCrown y 4.6 + `AccScale_FlowerCrown` 0.85, TinyTopHat y 4.65, PumpkinWitchHat y 4.85, SantaHat y 4.55 (GoldCrown 4.5 เดิม) เช็คภาพ Edit แล้ว ลบตัวทดสอบแล้ว Studio only, not published.
 
 - 2026-12-01 — ลบ `ServerStorage._Backup_RollingSnowman_before_hatSplit_20261201` ออกจาก place หลังผู้ใช้เซฟเป็น `backups/_Backup_RollingSnowman_before_hatSplit_20261201.rbxm` (193 KB) แล้ว Studio only, not published.
+
+- 2026-12-01 — แก้ backup: `backups/_Backup_RollingSnowman_before_hatSplit_20261201.rbxm` ที่ commit ไป (32e6c9a) จริงๆ คือตู้กาชา `_Backup_20261201_MountGachaMachine_before_bananaMini` (md5 ตรงกัน) → ลบไฟล์ชื่อผิดออก เก็บไว้ที่ `backups/_Backup_20261201_MountGachaMachine_before_bananaMini.rbxm` แล้วลบโฟลเดอร์นี้ออกจาก ServerStorage แล้ว
+  - ตัวสำรองสโนว์แมนก่อนแยกหมวกถูกลบออกจาก place ไปแล้วโดยไม่มีไฟล์ → ใช้ `backups/RollingSnowman_before_armsFix_20261201.rbxm` + mesh v3 asset 83872912188915 (`art/christmas_gacha/RollingSnowman_v3.glb`) แทน ซึ่งเป็นสภาพก่อนแยกหมวก Studio only, not published.
