@@ -1,0 +1,2 @@
+# v12 2026-12-01: only Body re-uploaded (front basket strap); every other part keeps its v11 id
+Body 135599504605670 (group 642396060, Approved) - only the PolarBearBody__Strap MeshPart was swapped in the Studio template

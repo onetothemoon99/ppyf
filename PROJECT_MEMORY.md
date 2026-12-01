@@ -2014,6 +2014,8 @@ All codes typed in เมนู → 🎟️ แลกโค้ด (StarterPlayer
 
 - `SunBeeRodPromoCodes` (added 2026-10-08, `BE-XXXXXX`, 20 codes, single-use game-wide): same mechanism for the SunBee rod (claims in SunBeeRodPromoCodeClaims_v1). SultanService now has one shared `redeemRodPromoCode(player, code, rodId, claimStore, rodName)`; to add another rod's codes, add the rod to `PROMO_RODS` in FishingShop + a codes module + a claims store + one hook line in `redeemPromoCode`. SultanPromoCodes now holds 25 `ST-` codes (15 added 2026-10-08; 2 of the first 10 were already claimed).
 
+- 2026-12-01 paid-rod codes, 10 each, single-use game-wide: `PhoenixRodPromoCodes` (`PX-`), `FroggyRodPromoCodes` (`FG-`), `SakuraJellyRodPromoCodes` (`SJ-`), `XmasTreeRodPromoCodes` (`XM-`). SultanService builds one table `newRodPromoCodes` (code → rodId/claims/name) and calls `redeemRodPromoCode`; FishingShop `PROMO_RODS` has the 4 rods. Claims `<Rod>RodPromoCodeClaims_v1`. List for the user: `ROD_PROMO_CODES_20261201.md` (gitignored). GOTCHA: `redeemRodPromoCode` has no `studio_` prefix, so a real code redeemed in Studio Play is burned for good. Needs Publish.
+
 - `PetSlotPromoCodes` (added 2026-10-09, `PT-XXXXXX`, 20 codes (10 more added same day), single-use game-wide): pet slot +1 (3 pets) via `redeemPetSlotPromoCode` in SultanService; claims in PetSlotPromoCodeClaims_v1; the entitlement is written to PetSlotGift_v1 "to_<userId>" (promoCodes + seen) so PetSlotGift.HasGift makes it permanent. Players already at 3 slots don't burn the code. Not play-tested; needs Publish.
 
 WELCOMEBETA = 400,000 coins, once per account, 30 days. Added and published 2026-10-05 (CHANGELOG lines ~108-110), so it expires around 2026-11-04.

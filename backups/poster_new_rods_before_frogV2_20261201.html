@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>New Rods Poster</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:#0b2a4f}
+body{font-family:'Kanit',sans-serif;color:#fff;position:relative;
+ background:radial-gradient(ellipse at 50% 25%,#2f8fc9 0%,#16578f 45%,#0b2a4f 100%)}
+.snow{position:absolute;inset:0}
+.snow i{position:absolute;border-radius:50%;background:#fff}
+.top{position:absolute;top:38px;width:100%;text-align:center}
+.tag{display:inline-block;background:#d8344a;padding:6px 28px;border-radius:40px;font-weight:600;font-size:28px;box-shadow:0 6px 0 #8e1d2e}
+h1{font-weight:800;font-size:96px;line-height:1.05;margin-top:12px;text-shadow:0 8px 0 #082040,0 0 40px rgba(140,200,255,.6)}
+h1 span{color:#ffe17a}
+.grid{position:absolute;left:30px;right:30px;top:290px;bottom:34px;display:grid;gap:22px;
+ grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr}
+.c{grid-column:span 2;border-radius:30px;position:relative;overflow:hidden;color:#1d2c48;
+ box-shadow:0 10px 0 rgba(0,0,0,.22);display:flex;flex-direction:column}
+.c.big{grid-column:span 3}
+.pic{flex:1;position:relative;overflow:hidden}
+.pic img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:106%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25))}
+.big .pic img{height:128%}
+.info{background:rgba(255,255,255,.95);padding:12px 18px 16px}
+.info h2{font-size:31px;font-weight:800;line-height:1.1}
+.big .info h2{font-size:36px}
+.p{display:inline-block;font-size:21px;font-weight:600;color:#fff;padding:1px 14px;border-radius:16px;margin:6px 0 4px}
+.info div.t{font-size:20px;line-height:1.3;color:#3b4a66}
+.rbx{background:linear-gradient(90deg,#14a44d,#35c46a)}
+.craft{background:linear-gradient(90deg,#3a7fd5,#5ab0ef)}
+.new{position:absolute;top:14px;left:14px;background:#ffe17a;color:#7a3b00;font-weight:800;font-size:18px;padding:2px 12px;border-radius:12px;z-index:2}
+</style></head><body>
+<div class="snow" id="snow"></div>
+<div class="top">
+ <div class="tag">🎣 เบ็ดใหม่ · 1 ธ.ค.</div>
+ <h1>เบ็ดใหม่ <span>5 แบบ!</span></h1>
+</div>
+<div class="grid">
+ <div class="c" style="background:linear-gradient(#ffd2b8,#ff9a6a)">
+  <div class="new">ปลา 3★ ขึ้นไป</div><div class="pic"><img src="rods/Phoenix.png" alt=""></div>
+  <div class="info"><h2>🔥 ฟีนิกซ์</h2><span class="p rbx">199 R$</span><div class="t">ขนนกไฟร่วงรอบตัว</div></div>
+ </div>
+ <div class="c" style="background:linear-gradient(#ffe3ef,#f7a3c8)">
+  <div class="new">ปลา 3★ ขึ้นไป</div><div class="pic"><img src="rods/SakuraJelly.png" alt=""></div>
+  <div class="info"><h2>🌸 แมงกะพรุนซากุระ</h2><span class="p rbx">199 R$</span><div class="t">แมงกะพรุนลอยรอบตัว</div></div>
+ </div>
+ <div class="c" style="background:linear-gradient(#dff5e3,#8fd3a0)">
+  <div class="new">ปลา 3★ ขึ้นไป</div><div class="pic"><img src="rods/Xmas.png" alt=""></div>
+  <div class="info"><h2>🎄 คริสต์มาส</h2><span class="p rbx">199 R$</span><div class="t">ดาวทอง + หิมะโปรย</div></div>
+ </div>
+ <div class="c big" style="background:linear-gradient(#e6f8d4,#a6dc83)">
+  <div class="pic"><img src="rods/Frog.png" alt=""></div>
+  <div class="info"><h2>🐸 กบน้อย</h2><span class="p rbx">99 R$</span><div class="t">หิ่งห้อย + ฟองสีรุ้งรอบตัว</div></div>
+ </div>
+ <div class="c big" style="background:linear-gradient(#e0f4fb,#94d2ea)">
+  <div class="pic"><img src="rods/Dragonfly.png" alt=""></div>
+  <div class="info"><h2>🪽 แมลงปอน้อย</h2><span class="p craft">คราฟที่โต๊ะช่างนาก</span><div class="t">แมลงปอบินรอบตัว</div></div>
+ </div>
+</div>
+<script>
+var s=document.getElementById('snow'),r=11;function rnd(){r=(r*9301+49297)%233280;return r/233280}
+for(var k=0;k<70;k++){var i=document.createElement('i'),z=3+rnd()*8;i.style.cssText='left:'+rnd()*1080+'px;top:'+rnd()*300+'px;width:'+z+'px;height:'+z+'px;opacity:'+(.35+rnd()*.6);s.appendChild(i)}
+</script>
+</body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>New Pets Poster</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:#0d2a52}
+body{font-family:'Kanit',sans-serif;color:#fff;position:relative;
+ background:radial-gradient(ellipse at 50% 30%,#3d7fd0 0%,#1b4d92 45%,#0d2a52 100%)}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;border-radius:50%;background:#fff}
+.top{position:absolute;top:44px;width:100%;text-align:center}
+.tag{display:inline-block;background:#d8344a;padding:8px 30px;border-radius:40px;font-weight:600;font-size:30px;letter-spacing:1px;box-shadow:0 6px 0 #8e1d2e}
+h1{font-weight:800;font-size:112px;line-height:1.05;margin-top:16px;
+ text-shadow:0 8px 0 #0b2347,0 0 40px rgba(140,200,255,.6)}
+h1 span{color:#ffe17a}
+.ground{position:absolute;left:-60px;right:-60px;bottom:-140px;height:520px;border-radius:50% 50% 0 0;
+ background:linear-gradient(#f4f9ff,#cfe3f7)}
+.glow{position:absolute;border-radius:50%;filter:blur(30px)}
+.bear{position:absolute;left:-150px;top:250px;width:1000px}
+.ham{position:absolute;right:-120px;top:520px;width:690px}
+.card{position:absolute;bottom:40px;width:470px;border-radius:30px;padding:22px 26px;
+ background:rgba(255,255,255,.96);color:#1d2c48;box-shadow:0 12px 0 rgba(0,0,0,.18)}
+.card h2{font-size:42px;font-weight:800;line-height:1.1}
+.card .r{display:inline-block;font-size:24px;font-weight:600;color:#fff;padding:2px 18px;border-radius:20px;margin:6px 0 10px}
+.card ul{list-style:none;font-size:25px;line-height:1.45}
+.left{left:40px}.right{right:40px}
+.secret{background:linear-gradient(90deg,#7b3cf0,#e0409a)}
+.legend{background:linear-gradient(90deg,#f39a1d,#f5c400)}
+.foot{position:absolute;bottom:0}
+</style></head><body>
+<div class="snow" id="snow"></div>
+<div class="glow" style="left:60px;top:430px;width:620px;height:620px;background:rgba(160,220,255,.45)"></div>
+<div class="glow" style="right:40px;top:640px;width:420px;height:420px;background:rgba(255,200,90,.4)"></div>
+<div class="ground"></div>
+<img class="bear" src="PolarBear_picture.png" alt="">
+<img class="ham" src="Hamster_full_picture.png" alt="">
+<div class="top">
+ <div class="tag">❄ สัตว์เลี้ยงใหม่ · 1 ธ.ค. ❄</div>
+ <h1>เพื่อนใหม่<br><span>มาแล้ว!</span></h1>
+</div>
+<div class="card left">
+ <h2>🐻‍❄️ หมีขั้วโลก</h2>
+ <div class="r secret">ระดับลับ · ช่วยปลูก</div>
+ <ul><li>🍀 นำโชค x30</li><li>🌱 แปลงที่ปลูกโตเร็วขึ้น 10%</li><li>🎁 ตู้สุ่มอีเวนต์ 1–15 ธ.ค.</li></ul>
+</div>
+<div class="card right">
+ <h2>🐹 แฮมสเตอร์แก้มตุ่ย</h2>
+ <div class="r legend">ระดับตำนาน · ช่วยเก็บ</div>
+ <ul><li>🍀 นำโชค x15</li><li>🌾 แก้มตุน 15% ได้ผลผลิต +1</li><li>🍖 หิวช้าลง 25%</li></ul>
+</div>
+<script>
+var s=document.getElementById('snow'),r=7;function rnd(){r=(r*9301+49297)%233280;return r/233280}
+for(var k=0;k<90;k++){var i=document.createElement('i'),z=3+rnd()*9;i.style.cssText='left:'+rnd()*1080+'px;top:'+rnd()*900+'px;width:'+z+'px;height:'+z+'px;opacity:'+(.35+rnd()*.6);s.appendChild(i)}
+</script>
+</body></html>
