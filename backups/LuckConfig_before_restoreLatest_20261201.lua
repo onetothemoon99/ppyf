@@ -1,0 +1,17 @@
+-- BACKUP 2026-12-01: game.ReplicatedStorage.LuckConfig (ModuleScript) before restoring the lost 1-Dec values (skin swap, EXP live, xp radius 18)
+-- Restore: paste everything below this header into ReplicatedStorage.LuckConfig.Source in Studio
+-- LuckConfig: ค่าโชค (ใช้ร่วมกันทั้งเซิร์ฟเวอร์และฝั่งผู้เล่น)
+-- ค่าโชครวม = หุ่นทุกตัวที่ต้นอยู่ในรัศมี (ของใครปักก็ได้) + สัตว์เลี้ยง "นำโชค" ของคนปลูก บวกกันทั้งหมด
+-- เช่น หุ่นฟาง (โชค 20) สองตัว + หุ่นทองคำ (โชค 100) อีกตัว = x140 (ไม่มีแหล่งไหนเลย = x1)
+-- ชื่อระดับ "x50"/"x100" เป็นแค่รหัสภายใน (บันทึกอยู่ในกระเป๋าผู้เล่นแล้ว ห้ามเปลี่ยน) ค่าโชคจริงดูที่ Luck
+-- หุ่นฟาง x50 ใช้ค่าโชค 20, หุ่นทองคำ x100 ใช้ค่าโชค 100
+--
+-- NOTE: differs from backups/LuckConfig_before_xpRadius18_20261201.lua (body) only in:
+--   xp Radius = 15 (same), XP_BOOSTER_DEV_ONLY = true (comment-less line), and the old Christmas2026 block:
+--     x50 = { Template = "ChristmasSnowmanTemplate", AuraColor = Color3.fromRGB(150, 215, 255), AuraColor2 = Color3.fromRGB(255, 255, 255), SparkleRate = 3 },
+--     x100 = { Template = "ChristmasCloverTemplate", AuraColor = Color3.fromRGB(255, 90, 80), AuraColor2 = Color3.fromRGB(255, 205, 90), NoBodyFx = false },
+--     (no xp row)
+--   with the old comments "หุ่นฟางดวงดี -> ตุ๊กตาหิมะหมวกซานต้า ออร่าฟ้าน้ำแข็งสลับขาว (ค่าโชค/รัศมี/ราคาเท่าเดิม)"
+--   and "หุ่นทองคำนำโชค (โคลเวอร์) ตัวเดิม สวมหมวกซานต้าทับหมวกฟาง แสงแดงสลับทอง (ออร่าสีรุ้งตอนปักยังเหมือนเดิม)".
+--   The XP_BOOSTER_DEV_ONLY line read exactly: LuckConfig.XP_BOOSTER_DEV_ONLY = true
+-- Full source length in Studio before the fix: see CHANGELOG entry of 2026-12-01 "LuckConfig restored".

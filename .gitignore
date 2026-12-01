@@ -1,2 +1,5 @@
 # Local music files (mp3, ~21 MB) - kept out of the repo
 music/
+
+# Promo code lists (kept out of the repo; values also live in the Studio modules)
+ROD_PROMO_CODES_*.md

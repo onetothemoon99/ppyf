@@ -1,0 +1,12 @@
+-- BACKUP 2026-12-01: Santa sleigh Seat CFrames before "seats lower + further back" (legs poked out).
+-- Only these Seat CFrames change. Restore: paste into the Studio command bar.
+local SS = game.ServerStorage
+local P = SS.SeasonalProps.Christmas2026.SantaSleigh
+P.Seat1.CFrame = CFrame.new(-1.0499999523162842,3,-1.2000000476837158)
+P.Seat2.CFrame = CFrame.new(1.0499999523162842,3,-1.2000000476837158)
+local L = SS.SeasonalDecor.Christmas2026.PlazaLandmark.SantaSleigh
+L.Seat1.CFrame = CFrame.new(21.29574203491211,7,-214.9292755126953,-0.09652147442102432,0,-0.9953308701515198,0,1,0,0.9953308701515198,0,-0.09652147442102432)
+L.Seat2.CFrame = CFrame.new(21.093046188354492,7,-212.83908081054688,-0.09652147442102432,0,-0.9953308701515198,0,1,0,0.9953308701515198,0,-0.09652147442102432)
+local F = SS.MountFurniture.SantaSleighSeat
+F.Seat1.CFrame = CFrame.new(-0.8399999737739563,2.4000000953674316,-0.9600000381469727)
+F.Seat2.CFrame = CFrame.new(0.8399999737739563,2.4000000953674316,-0.9600000381469727)
