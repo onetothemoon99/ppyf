@@ -6165,3 +6165,5 @@
 - 2026-12-01 — RollingSnowman (สโนแมนกลิ้ง): มงกุฎทองลอยเหนือหัว → ตั้ง `AccPos_GoldCrown = CFrame(0, 4.5, -1.8)` (เดิมใช้ HeadPoint y 5) ทั้ง `ServerStorage.MountTemplates.RollingSnowman` และ `ReplicatedStorage.MountPreviewModels.RollingSnowman` เช็คภาพ Edit แล้ว (ซ่อน DefaultHat) มงกุฎแนบหัว ลบตัวทดสอบแล้ว Studio only, not published.
 
 - 2026-12-01 — RollingSnowman: ของแต่งหัวอื่นลอยเหมือนมงกุฎ → ตั้ง AccPos (x0, z-1.8) บน MountTemplates + MountPreviewModels: FlowerCrown y 4.6 + `AccScale_FlowerCrown` 0.85, TinyTopHat y 4.65, PumpkinWitchHat y 4.85, SantaHat y 4.55 (GoldCrown 4.5 เดิม) เช็คภาพ Edit แล้ว ลบตัวทดสอบแล้ว Studio only, not published.
+
+- 2026-12-01 — ลบ `ServerStorage._Backup_RollingSnowman_before_hatSplit_20261201` ออกจาก place หลังผู้ใช้เซฟเป็น `backups/_Backup_RollingSnowman_before_hatSplit_20261201.rbxm` (193 KB) แล้ว Studio only, not published.
