@@ -1,0 +1,16 @@
+Workspace._UGC_XmasWings_Test contents + root test items, deleted 2026-12-05 on user request (before game publish).
+Re-insert any model with Studio Toolbox / insert by asset id (Model assets owned by group 642396060).
+Model asset ids: b18 136692725115159, b19 75748440742198, b20 80002472795966, c3 133187192871627, c4 122051545430247,
+  c6r 128338074749355, c7r 96716953011288 (c5/c6 model ids: see CHANGELOG 2026-12-04; c6 mesh 84601213342400).
+Mesh/texture as found:
+XmasAntlerWings_b18 mesh=85584632416230 tex=98162625916143
+XmasAntlerWings_b19 mesh=85584632416230 tex=102496701403174
+XmasAntlerWings_b20 mesh=107338889368901 tex=109052572196968
+XmasReindeerAntlers_c3 mesh=94619133342612 tex=109052572196968
+XmasReindeerAntlers_c4 mesh=121327185091115 tex=80381241118321
+XmasReindeerAntlers_c5 mesh=139688600222083 tex=135585755625738
+XmasReindeerAntlers_c6 mesh=84601213342400 tex=108958918180452 (+ c6_rotTry copy)
+XmasReindeerAntlers_c6r mesh=135558588019923 tex=108958918180452
+Workspace.XmasReindeerAntlers_c7r mesh=136139282657462 tex=108958918180452
+NPCRow: 6 R15 NPCs (CreateHumanoidModelFromDescription, sizes in backups/WearWingsInStudio_before_antlerB15_20261203.lua SIZES) wearing c7r.
+Workspace.XmasReindeerAntlers (c7 AFT Accessory) = backups/XmasReindeerAntlers_Accessory_c7_20261205.rbxm

@@ -232,11 +232,22 @@ if NAME == "straw":
     shirt = (g | wh) & (P[:, 0] > -1.45)
     body = shirt & (np.hypot(P[:, 0] - CX, P[:, 2] - CZ) < 1.5)
     ys = np.arange(1.50, 3.96, 0.1)
+    # 2026-12-02 collar fix: the original has a straw fringe round the neck (y 3.4-3.8, r up to ~1.2) that is wider
+    # than the shirt there (~0.6-0.9), so it poked out between the coat and the collar. Coat now covers it and
+    # slopes in to the neck; the collar sits lower and wider over that shoulder line.
+    straw_all = ~(g | wh)
+    fr = profile(straw_all, CX, CZ, 3.35, 3.85, cap=1.35)
+    neck = profile(np.ones(len(P), bool), CX, CZ, 3.95, 4.05, cap=1.3)
+    print("fringe r", np.round(fr.min(), 2), np.round(fr.max(), 2), "neck r", np.round(neck.min(), 2), np.round(neck.max(), 2))
     rings, prof_by_y = [], {}
     for y in ys:
         r = profile(body, CX, CZ, y - 0.15, y + 0.15, cap=1.5)
+        if y >= 3.25:
+            w = min(1.0, (y - 3.25) / 0.15)          # blend in over 0.15 so the chest does not step
+            r = np.maximum(r, fr * w + r * (1 - w) + 0.03 * w)
         prof_by_y[round(y, 2)] = r
         rings.append(ring_points(CX, CZ, y, r, 0.06))
+    rings.append(ring_points(CX, CZ, 3.98, neck, 0.04))   # shoulder top slopes in to the neck (no open top)
     loft_rings("CoatGreen", rings)
     print("body r at hem", np.round(prof_by_y[1.5].mean(), 2), "top", np.round(prof_by_y[round(ys[-1], 2)].mean(), 2))
     # sleeves (2026-12-01 fix): the clover (saturated green) used to count as shirt and bent the left sleeve
@@ -259,8 +270,8 @@ if NAME == "straw":
     tube_along("Fur", ring_points(CX, CZ, 1.62, r0, 0.1), 0.19, seg=12, lumpy=0.05)
     rb = (prof_by_y[2.4] + prof_by_y[2.5]) / 2
     loft_rings("Belt", [ring_points(CX, CZ, y, rb, 0.11) for y in (2.33, 2.45, 2.57)], )
-    rc = prof_by_y[round(ys[-1], 2)]
-    tube_along("Fur", ring_points(CX, CZ, 3.92, rc, 0.06), 0.17, seg=12, lumpy=0.05)
+    rc = (prof_by_y[round(ys[-1], 2)] + neck) / 2      # over the shoulder slope (collar fix 2026-12-02)
+    tube_along("Fur", ring_points(CX, CZ, 3.9, rc, 0.08), 0.22, seg=12, lumpy=0.05)
     front = int(round((math.pi / 2) / (2 * math.pi) * NB)) % NB   # Roblox +Z = face side
     fdir = np.array([math.cos(ANG[front]), 0, math.sin(ANG[front])])
     for y in np.arange(1.78, 3.78, 0.2):
@@ -302,12 +313,16 @@ else:
     pb = np.array([CX, yb, CZ]) + fdir * (rb[front] + 0.13)
     for dx, dy, sx, sy in ((0, 0.15, 0.46, 0.07), (0, -0.15, 0.46, 0.07), (0.2, 0, 0.07, 0.37), (-0.2, 0, 0.07, 0.37)):
         box("Gold", B(*(pb + np.array([dx, dy, 0]))), (sx, 0.08, sy))
-    for y in np.arange(yh + 0.3, yb - 0.15, 0.22):
-        r = profile(body, CX, CZ, y - 0.1, y + 0.1, cap=1.4)[front]
-        ball("Fur", B(*(np.array([CX, y, CZ]) + fdir * (r + 0.07))), 0.13, seg=10)
-    for y in np.arange(yb + 0.3, yc - 0.15, 0.22):
-        r = profile(body, CX, CZ, y - 0.1, y + 0.1, cap=1.4)[front]
-        ball("Fur", B(*(np.array([CX, y, CZ]) + fdir * (r + 0.07))), 0.13, seg=10)
+    # 2026-12-02: front buttons removed from the Fur mesh (they floated ~0.3 stud off the chest because the
+    # front-sector profile includes the sleeves). Buttons are now separate Santa_Button* parts in Studio,
+    # placed by raycast onto the coat. Set SANTA_BUTTONS=1 to build the old in-mesh buttons.
+    if os.environ.get("SANTA_BUTTONS") == "1":
+        for y in np.arange(yh + 0.3, yb - 0.15, 0.22):
+            r = profile(body, CX, CZ, y - 0.1, y + 0.1, cap=1.4)[front]
+            ball("Fur", B(*(np.array([CX, y, CZ]) + fdir * (r + 0.07))), 0.13, seg=10)
+        for y in np.arange(yb + 0.3, yc - 0.15, 0.22):
+            r = profile(body, CX, CZ, y - 0.1, y + 0.1, cap=1.4)[front]
+            ball("Fur", B(*(np.array([CX, y, CZ]) + fdir * (r + 0.07))), 0.13, seg=10)
     # cuffs at both sleeve ends (sleeves are part of Shirt, far from the body axis)
     for sign in (-1, 1):
         m = (sh | (PART == "ShirtLight")) & (P[:, 0] * sign > 1.3)
