@@ -6390,3 +6390,38 @@
   - Studio only, not saved or published.
 - 2026-12-05 — ลบโฟลเดอร์ทดสอบถุงของขวัญ `Workspace._UGC_XmasSack_Test` ทั้งโฟลเดอร์ (NPC 6 ตัว `GiftSackNPC_1..6` + ตัวอย่าง `XmasGiftSack_s6`) ก่อนผู้ใช้ publish; ไม่มีโฟลเดอร์ `_UGC_*` เหลือใน workspace แล้ว. ไม่ได้ทำ rbxm backup (ของทดสอบ: ถุงดึงกลับได้จาก asset 133723669043335, NPC โคลนจากแถวทดสอบปีกเดิม). หมายเหตุ: ก่อนลบพบว่า NPC แถวนี้ Head อยู่ต่ำกว่า UpperTorso (y 6.60 vs 7.20, แถวเขากวางเดิม Head y 8.59) = rig ผิดตอนโคลน/ย้าย ทำให้ดูเหมือนถุงอยู่แทนหัว. แก้ใน Studio เท่านั้น — การ publish ผู้ใช้ทำเอง
 - 2026-12-05 — ผู้ใช้ยืนยันว่า publish แล้ว (หลังลบโฟลเดอร์ทดสอบ `_UGC_XmasSack_Test`); รายการที่แก้ใน Studio ก่อนหน้านี้ถึงจุดนี้อยู่ในเกมแล้ว
+
+- 2026-12-05 — Gift inbox check on join waits a random 20–60 s (the user asked why the warning `DataStore request was added to queue ... Key = inbox_9188779540` shows every day).
+  - Finding: that key is only in `LuckGift_v1` (promo-code gift, 50/50 delivered, one version from 2026-10-07, no writes since). So it is not the same-key write limit. On join, ~27 server scripts do ~40 `GetAsync` calls in all, 7 of them the gift inbox checks. When several players join at once (e.g. servers refilling after a publish), the server's read budget (60 + 10 × players per minute) runs out and reads are queued. The inbox read is just the one that hits it.
+  - Fix: the join-time inbox check now runs `task.delay(math.random(20, 60), ...)` (skipped if the player has left) instead of right away:
+    - `ServerScriptService.LuckBoosterGift`, `PremiumPetGift`, `NineTailFoxGift`, `ScarecrowGhostGift`, `MountSystem.MountGift`, `MountSystem.MountBundleShop`: new `deliverLater(player)` at the end (PlayerAdded + players already in the server).
+    - `ServerScriptService.ChickenFarm.ChickenService` `onJoin`: `deliverGifts` after the chicken data loads.
+  - Not changed: delivery right after a gift purchase (still the 7 s delay). Receivers get waiting gifts up to 1 min later than before.
+  - Check: all 7 compile. Not tested in Play.
+  - Backups: `backups/<ScriptName>_before_joinDelay_20261205.lua` × 7 (size + hash checked against Studio).
+  - Studio only, not published.
+
+## 2026-12-05 — Kindness Shop: 3D pictures for back items
+
+- Back tab rows (Leaf wings, Watering-can backpack, Rainbow butterfly wings) now show a 3D model instead of the emoji, like the elephant row.
+  - Model from `ReplicatedStorage.OrchardBackPreviews.<Template>` (same models the bag uses). If one is missing, the emoji stays.
+  - Row 96 tall, picture 88×88. Camera sways ±40° around the front (thin wings look like a line if spun all the way round).
+  - Script: `StarterPlayer.StarterPlayerScripts.OrchardGui` (new `elseif def.Grant == "back"` branch next to the mount preview).
+- Check: compiles. Not seen on screen yet (Studio viewport rendered blank white during the check). Not tested in Play.
+- Backup: `backups/OrchardGui_before_backPreview_20261205.lua` (size + hash checked against Studio).
+- Studio only, not published.
+
+## 2026-12-05 — Rainbow butterfly wings 50% thinner
+
+- `Handle.Size` Z 1.166 → 0.583 (width 5 and height 3.70 unchanged) in both `ServerStorage.OrchardTemplates.BackRainbowWings` (worn) and `ReplicatedStorage.OrchardBackPreviews.BackRainbowWings` (shop/bag picture). Offset on the back unchanged.
+- Players already wearing them get the new size after respawn or re-equip.
+- Not tested in Play.
+- Backup: `backups/BackRainbowWings_before_thinner_20261205.lua` (old size + restore snippet; only the size changed).
+- Studio only, not published.
+
+## 2026-12-05 — Rainbow butterfly wings thickness 0.35
+
+- `Handle.Size` Z 0.583 → 0.35 in both `ServerStorage.OrchardTemplates.BackRainbowWings` and `ReplicatedStorage.OrchardBackPreviews.BackRainbowWings` (width/height unchanged).
+- Not tested in Play.
+- Backup: same as the 50% change above, `backups/BackRainbowWings_before_thinner_20261205.lua` (original 1.166).
+- Studio only, not published.
