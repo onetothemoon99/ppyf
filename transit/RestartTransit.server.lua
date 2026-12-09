@@ -6,7 +6,7 @@
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 
-local MAIN_PLACE_ID = 75556752635760 -- เกมหลัก (พักผ่อนหย่อนฟาร์ม)
+local MAIN_PLACE_ID = 102328261836626 -- เกมหลัก (พักผ่อนหย่อนฟาร์ม) universe 10781483581 (เดิม 75556752635760 ถูกล็อก 2026-12-05)
 local WAIT_BEFORE_RETURN = 6 -- วิ ให้เซิร์ฟเวอร์เก่าว่างและปิดก่อน จะได้ไม่ถูกส่งกลับเข้าตัวเดิม
 local BATCH = 25
 local KICK_TEXT = "🔄 ย้ายเซิร์ฟเวอร์ไม่สำเร็จ กดเข้าเกมอีกครั้งได้เลย ข้อมูลเซฟไว้แล้ว / Couldn't move you to a new server, please rejoin. Your data is saved."

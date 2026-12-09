@@ -6425,3 +6425,407 @@
 - Not tested in Play.
 - Backup: same as the 50% change above, `backups/BackRainbowWings_before_thinner_20261205.lua` (original 1.166).
 - Studio only, not published.
+
+## 2026-12-06
+- The main farm place is locked, so the c7 Accessory was put back into the backup experience instead (universe 10781483581, place 102328261836626).
+  - It went into `Workspace.XmasReindeerAntlers` via copy/paste.
+  - Checked: AccessoryType Back, mesh 136139282657462, texture 121006284551592, ThumbnailConfiguration present.
+  - It is no longer in the ข้าวห่อใบตอง place.
+  - Studio only. The user is uploading it as a UGC Back Accessory to group "Chilling At Farm" (now has Roblox Plus).
+- New file `MIGRATION_10781483581.md`: plan for moving the game to universe 10781483581 (appeal failed). It lists passes, dev products, badges, DataStores, old place IDs, Dashboard settings and the order of work. Docs only; nothing changed in Studio.
+- Data move (option B) tool: `tools/migrate_datastores.py` (probe / export / import over Open Cloud; key read from a file outside the repo). `migration_data/` added to `.gitignore`. Plan updated in `MIGRATION_10781483581.md`. Not run yet; no data read or written.
+- Plan changed (user): other player data starts fresh; Robux purchases are given back per player. Game passes via old pass IDs; dev products looked up per player from the old `PurchaseReceipts_v1` / `*Gift_v1` (tool `tools/old_purchases.py` + `RestorePurchaseService`, both not built yet). Removed the unused `tools/migrate_datastores.py`. Docs only (`MIGRATION_10781483581.md`); nothing changed in Studio.
+- Plan: used-up items (tickets, luck boosters, chicken coupons) are given back only if still unused, capped at what was bought with Robux. Docs only (`MIGRATION_10781483581.md`).
+- Plan: purchase restore parked. Checked the backup place: all 18 scripts changed on Dec 2–5 already have those changes (inspection). New step-by-step order in `MIGRATION_10781483581.md`. Docs only.
+- Plan: AFK rejoin parked by the user (silent auto-rejoin declined; compliant options listed). Added steps for promo codes, bans, gifts, empty leaderboards and telling players. Docs only (`MIGRATION_10781483581.md`).
+- Step 5 prep: list of 8 game passes + 45 dev products (old IDs, names, guessed prices) added to `MIGRATION_10781483581.md`; waiting for the user to confirm prices. Nothing created yet. Docs only.
+- Step 5: prices confirmed by the user and written into `MIGRATION_10781483581.md`; premium gacha tickets will no longer be sold (2 products dropped, buy button to remove in step 6). Creating was blocked: MCP scope `developer-product:write` not granted. Nothing created yet.
+- Created in universe 10781483581 via Open Cloud (live on Roblox, not a Studio change): 8 game passes + 43 developer products, all on sale at the prices the user confirmed. Premium ticket products were not made. Old → new ID table is in `MIGRATION_10781483581.md`. Most icons are the game logo for now. Scripts still use the old IDs (step 6).
+- Step 6 (Studio only, backup place 102328261836626 in universe 10781483581, not published):
+  - Old → new Game Pass / Developer Product IDs swapped in `ReplicatedStorage` DonationConfig, LuckConfig, AutoFeederConfig, FishingConfig, PetSlotConfig, VipConfig, SultanConfig, BoomboxConfig, PremiumPetConfig, MountConfig, ChickenConfig, OrchardConfig, plus `ServerScriptService.PlantingSystem` and a comment in `MountSystem.MountShopService` (ID table in `MIGRATION_10781483581.md`).
+  - New `ServerScriptService.LegacyPasses`: owns the new pass OR the old one. The 9 `UserOwnsGamePassAsync` calls in AutoFeeder, FishIndex, VipService, SultanService, BoomboxService, PetSystem.PetManager, MountSystem.MountShopService (2), ChickenFarm.ChickenService now use it.
+  - Premium tickets no longer sold: `GachaConfig.TicketProducts = {}`; `StarterPlayerScripts.GachaGui` hides the Robux buy buttons and says tickets are no longer sold (owned tickets still roll).
+  - Boombox no longer sold (user): `BoomboxConfig.SALE_ENABLED = false`, `GIFT_PRODUCT_ID = 0`; old pass owners keep it via LegacyPasses. New pass 2109523950 and gift product 3740588109 set off sale on Roblox (live, reversible).
+  - Checked: all edited scripts compile; configs require OK; LegacyPasses returns true for the owner on all 8 passes. Not checked: a player who owns only an old pass (no such account to test), Play test, real purchases.
+  - Backups: `backups/*_before_newUniverseIds_20261206.lua` (23 scripts, hash-checked). New helper `tools/split_studio_export.py` writes those backups from an execute_luau export.
+- Play test (Studio, ~25 s, no clicks, owner account in the new universe): no script errors in Output. Server attributes: PetSlots=3, IsVip=true, IsSultan=true, HasBoombox=true, so the pass checks run with the new IDs. Fresh data was written for the owner in the new universe (Sultan pack items, starter gift). GachaGui buy buttons were not opened/viewed.
+- 2026-12-06 Step 7 badges (Studio only, not published): badges belong to one universe, so old badge IDs can't be awarded in 10781483581.
+  - `ReplicatedStorage.AchievementConfig`: new table `NewBadge = { [old id] = new badge id }` (empty for now); each tier gets `tier.badge` from it. Old `id` stays as the data/GUI key.
+  - `ServerScriptService.AchievementService`: only tiers with `tier.badge` are pending; UserHasBadgeAsync/AwardBadgeAsync use `tier.badge`. Tiers without a new badge are not awarded and pay no coins (no retry warnings). Checked: config requires OK, 37 tiers, 0 mapped.
+  - Backups: `backups/AchievementConfig_before_newBadges_20261206.lua`, `backups/AchievementService_before_newBadges_20261206.lua`, `backups/AchievementGui_before_newBadges_20261206.lua` (hash-checked).
+- 2026-12-06 Step 7 badges batch 1: the user created 5 placeholder badges ("1"–"5") in universe 10781483581.
+  - Roblox (live, via Open Cloud PATCH /legacy-badges/v1/badges/{id}): set the old name + description and enabled=true. join → 683535629386005, plant 10 → 4041654030268642, fish 10 → 801363629617884, egg 10 → 520789977128790, level 10 → 3801809750094739. Icons are still the default; Open Cloud can't change the source-language (th) icon, so the user uploads them in the Dashboard.
+  - `ReplicatedStorage.AchievementConfig.NewBadge`: the 5 old→new pairs (Studio only, not published). Checked: config requires OK, 5 tiers mapped, GetBadgeInfoAsync shows the right names, enabled. Not Play-tested.
+  - Backup: `backups/AchievementConfig_before_newBadges_20261206.lua` (from earlier the same day).
+- 2026-12-06 New badge art v2 (shield) for the new experience: `art/badges/v2/generate.js` (copy of `art/badges/generate.js` with the same icons, new shield frame, stars on the shield top, banner across the bottom; fits Roblox's circle crop). Output: 37 PNG/SVG in `art/badges/v2/png|svg/` + `art/badges/v2/preview.png`. Retired `egg_6_1M` left out. Local files only; nothing uploaded to Roblox yet, config `image =` not changed.
+- 2026-12-06 Badge art v2: the user rejected the shield. `art/badges/v2/generate.js` now takes `STYLE=shield|rosette|seal|hex|wood` and `SAMPLE=1` (renders 4 sample badges to `art/badges/v2/samples/`). Comparison sheet: `art/badges/v2/samples/compare.png`. `art/badges/v2/png/` still holds the shield set until a style is picked. Local files only.
+- 2026-12-06 Badge art v2: the user picked a pentagon flag ("ธง 5 เหลี่ยม") hanging from a wooden pole with tier-coloured knobs. New `STYLE=flag` (now the default) in `art/badges/v2/generate.js`; all 37 re-rendered to `art/badges/v2/png|svg/` + `preview.png` (replaces the shield set). Local files only; nothing uploaded.
+- 2026-12-06 Achievements start at 100 (user: "ความสำเร็จเริ่มจาก 100 ไม่เอาที่เป็น 10"):
+  - `ReplicatedStorage.AchievementConfig` (Studio only, not published): removed the need = 10 tiers of plant, fish, egg, level, time (37 → 32 tiers). Level now starts at Lv.50, time at 50 h. Other tiers' coins unchanged. `NewBadge` re-pointed: plant 100 → 4041654030268642, fish 100 → 801363629617884, egg 100 → 520789977128790, level 50 → 3801809750094739. Checked: config requires OK, 32 tiers, 5 mapped. Backup: `backups/AchievementConfig_before_drop10_20261206.lua` (hash-checked).
+  - Roblox (live, Open Cloud PATCH): those 4 badges renamed to the next tier's name/description (ชาวไร่ขยัน, นักตกปลามือฉมัง, เจ้าของเล้าขยัน, ชาวฟาร์มตัวจริง).
+  - `art/badges/v2/generate.js`: 5 ten-tier badges removed; colours shifted down one level so every line starts bronze 1 star; files renamed to the new tier number (e.g. `plant_1_100.png`). 32 PNG/SVG + `preview.png`. Local files only.
+- 2026-12-06 `MIGRATION_10781483581.md`: new "สิ่งที่เหลือ" checklist at the top (Claude / user / parked / done), status line updated, step 7 now 32 badges. Docs only.
+- 2026-12-06 Migration steps 3 + 8 (`MIGRATION_10781483581.md`):
+  - Studio only, not published: deleted `Workspace.XmasReindeerAntlers` (Accessory, 7 descendants) from the new place 102328261836626. Backup: `backups/XmasReindeerAntlers_Accessory_c7_20261205.rbxm`. No Studio script uses the old place/universe ID (script_grep).
+  - Local files: `transit/RestartTransit.server.lua` MAIN_PLACE_ID 75556752635760 → 102328261836626 (transit place still not created, so nothing live). `PROJECT_MEMORY.md` server-check URLs → place 102328261836626 / universe 10781483581, plus notes on the old IDs. `CHEATERS.md` header notes the new place and that bans must be redone.
+  - Checked `news/`, `promo/`, `ROD_PROMO_CODES_20261201.md`, `game-description.txt`: they contain no game links, so nothing to change.
+- 2026-12-06 Migration step 8b (`MIGRATION_10781483581.md`), Studio only, not published:
+  - Old one-time item codes closed (user chose "ปิดโค้ดเก่าทั้งหมด"): emptied the code list (`return {}`) in 19 ServerScriptService modules: AutoFeeder, Boombox, ButterflyRod, ChickenAutoFeed, FroggyRod, HatchToken, LlamaMount, LuckBooster, NineTailFox, PetSlot, PhoenixRod, PlantQuota, SakuraJellyRod, ScarecrowGhost, Sultan, SunBeeRod, WitchMax, Witch, XmasTreeRod `*PromoCodes`. Backups (byte-checked against Studio): `backups/<Module>_before_disableOldCodes_20261206.lua`.
+  - Kept for everyone (user choice): `PromoCodes` WELCOMEBETA (30-day window restarts at the first live boot after publish), `TicketPromoCodes` NEWFARMER, `RewardPromoCodes` MANGO555. `EventPromoCodes` VXLLLYN already expired (Oct).
+  - Checked, no change: `CompensationConfig` window ended 2026-10-15 (inactive) · `StarterGift` gives again to everyone (fits the data reset) · Christmas daily gift starts 25 Dec, counts from 0 · all 9 leaderboards (`GetSortedAsync` callers) loop over the page, so an empty store just shows an empty board.
+  - Play test (no clicks, ~30 s): no errors in Output.
+- 2026-12-06 Migration: product icons restored (user chose "คืน 10 อันเดิมก่อน"). Live on Roblox via Open Cloud PATCH imageFile (no place publish needed):
+  - The old game had real icons on only 10 items; the other ~33 old products/passes used Roblox's default cube/ticket, so they keep the game logo for now.
+  - Downloaded the 10 old icons (420×420 thumbnails of the group's own images) to `product_icons/old_universe/` (file name = item + old icon asset id).
+  - Passes: AutoFeeder 2109637971 → icon 107641073036112, PetSlot 2108673007 → 102018817814543, VIP 2111327026 → 111696725749315, Sultan 2109841831 → 99554331365747.
+  - Products: AutoFeeder gift 3740587882 → 139384760688842, PetSlot gift 3740588046 → 140461381571518, VIP gift 3740588054 → 127021436257365, Sultan gift 3740588063 → 93196679053377, Plant quota +5 3740588382 → 92857587851637, its gift 3740588391 → 89748555926480.
+  - Checked with GetProductInfo: all 10 show the new icon ids. No Studio script references the old icon ids. Name, price and sale state unchanged.
+- 2026-12-06 Migration: new icons for the 30 passes/products that still had the temporary game logo (user: "ทำรูปใหม่ 33 อัน", then "อัปโหลดเลย"). Live on Roblox via Open Cloud PATCH imageFile (no place publish needed).
+  - New generator `art/product_icons/generate.js` (SVG → PNG via headless Chrome, same cute card style as the old icons; gift versions have a gift box top-right). Output `art/product_icons/png/*.png` (30) + `art/product_icons/preview.png`. Re-run: `node art/product_icons/generate.js` (ONLY=<file> for one).
+  - Passes: fish 40 2108373042, Boombox 2109523950 (off sale), llama 2111480935, chicken auto feed 2108684906.
+  - Products: donate 10/30/50/100/300/500/1000, luck x100 + gift, butterfly rod + gift, bee rod + gift, Music Box gift (off sale), nine-tail fox + gift, scarecrow ghost + gift, llama gift, witch broom cat + gift, chicken instant + gift, chicken speed-up, chicken auto feed gift, orchard grow instant (IDs in the generator's ITEMS table).
+  - Checked with GetProductInfo: all 30 have a new icon id, no two the same. Name, price and sale state unchanged. Now no pass/product in the new universe uses the logo.
+- 2026-12-06 Migration step 9 test (Studio Play, ~2 min, owner account, no clicks, nothing changed):
+  - Output: no errors or warnings.
+  - Pass checks with the new IDs: PetSlots=3, IsVip, IsSultan, HasBoombox, HasAutoFeeder all true.
+  - Product IDs (static scan of all 699 scripts on the server): all 43 new product IDs and 8 new pass IDs are in their configs (DonationConfig, LuckConfig, AutoFeederConfig, FishingConfig, PetSlotConfig, VipConfig, SultanConfig, BoomboxConfig, PremiumPetConfig, MountConfig, ChickenConfig, OrchardConfig, PlantingSystem; passes also in LegacyPasses). No old product ID is left in code (only a comment in GachaConfig).
+  - Badges: the 5 new badges are enabled with the right names. Awarding can't be checked in Studio (Roblox doesn't award badges there).
+  - GachaGui: code check only. Premium tab hides Buy1/Buy10 when `TicketProducts` is empty. The Premium tab wasn't opened (no clicks in Play).
+  - Not tested: real or simulated receipts through PurchaseRouter (the tool's `require` gets a separate module copy, so the handler list can't be read; simulated gifts would write to real DataStores).
+- 2026-12-06 Migration plan (docs only, `MIGRATION_10781483581.md`): per-player restore v2. User decided to restore rods, mounts, pets, decor, back items and seats, everything the player owned in the old game (any source) with levels, only for players who ask. Steps: old-universe read key → `tools/old_items.py` → owner confirms → `RestoreItems_v1` → new `RestoreItemsService` grants once on join. Nothing built yet; waiting for the API key.
+- 2026-12-06 Migration restore v2: the user made a read-only group API key (old universe 10765716288 only, 11 stores, expires 2027-01-05, saved outside the repo). New `tools/old_store_probe.py` (list/get, read-only). Test: the locked game's DataStores ARE readable over Open Cloud. Read the owner's MountOwnership/PetOwnership/FishingShop/CraftBench/Orchard/PlayerInventory entries into `migration_data/` (gitignored) and wrote each store's format into `MIGRATION_10781483581.md`. Nothing written to any game.
+- 2026-12-08 Migration restore v2: new `tools/old_items.py <username|userId>` (read-only, old universe 10765716288). Reads FishingShop/CraftBench/PlayerInventory/PetOwnership/MountOwnership/Orchard + gift inboxes, prints a Thai list (rods incl. coin + otter rods, pets with levels, mounts, mount accessories, decor/seats, back items, unopened gifts) and writes `migration_data/restore_<userId>.json` + raw entries (gitignored). Thai names in new `tools/item_names.json` (exported from Studio configs). Tested on 3 accounts. IDs no longer in the game (e.g. SnowLeopard) are flagged. Nothing written to any game.
+- 2026-12-08 Migration restore v2 (Studio only, not published): new `ServerScriptService.RestoreItemsService` (Script). On join it reads `RestoreItems_v1` key `u<userId>`. When there is a list without `doneAt`, it waits for InventoryReady (and at least 25 s), then grants each category and merges with what the player already has (nothing is removed):
+  - pets with levels: `PetOwnership.GrantPremium` setLevel
+  - mounts, accessories and decor/seats: `MountOwnership.GrantBatch`
+  - rods: merged into FishingShop_v1 and the Tool given
+  - otter rods: merged into CraftBench_v1; they reach the bag on the next join
+  - back items: OrchardData `shop.backs` + SaveNow
+  Each category that succeeds is marked in `done`; a failed one retries next join; when all are done it sets `doneAt` and notifies the player. Unknown IDs are skipped.
+  - In Studio it only prints a dry run unless `workspace.DevRestoreLive = true`. `DevRestoreKey` / `DevRestoreRun` are there for tests.
+  - New `tools/restore_push.py <userId>` turns `restore_<uid>.json` into a Luau snippet that writes the list. Run it on the Server in Play; in Edit mode DataStores return 502 Access forbidden.
+  - Dry-run test passed with fake key `test_restore_dry`; the key was deleted afterwards.
+  - New script, so no backup needed; no existing script was edited.
+- 2026-12-08 Migration plan (docs only, `MIGRATION_10781483581.md` section 🌱): restore plant-plot quota (+5 per buy) only for the Robux part.
+  - The old game's `PlantBoostPurchases_v1` (`{count, coinCount, receipts}`) and `PurchaseReceipts_v1` are readable with the existing key.
+  - How the source is told apart:
+    - Robux self-buy: 32-hex receipt, confirmed by `PurchaseReceipts_v1` p=3712426475.
+    - Robux gift: `gift_`.
+    - Not restored: coins, `promo_`, `bday_`, `helpshop_`, `studio_`.
+  - Caveats:
+    - receipts keep only the last 50.
+    - Some counts have an unexplained remainder.
+  - Nothing built yet. Read-only probes of 4 accounts were saved to `migration_data/` (gitignored).
+- 2026-12-08 Migration restore v2, plant plots (Robux only). Studio only, not published.
+  - `RestoreItemsService` new category `plots`: gives `plots` × (+5 quota) through `PlantQuotaPromoGrant` with ref `restore_v2_old`, so it can't stack twice.
+  - Cosmetic fix: the empty "skip" note no longer prints.
+  - `tools/old_items.py` now also reads `PlantBoostPurchases_v1` and splits the count by source: Robux self-buy (32-hex receipts), Robux gift (`gift_`), coins, other (promo/bday/helpshop/studio) and unknown. Only the Robux part goes into `plots`.
+  - New `tools/receipt_index.py`: a one-time read-only scan of the old `PurchaseReceipts_v1` (730 receipts) into `migration_data/receipt_index.json`, because player records keep only the last 50 receipts.
+  - `tools/restore_push.py` writes `plots`.
+  - Dry-run test passed with fake key `test_restore_plots`; the key was deleted afterwards.
+- 2026-12-08 Migration plan (docs only, `MIGRATION_10781483581.md` section 🐾): user wants pets restored only when paid with Robux (everyone starts over).
+  - Planned sources:
+    - Robux receipts for LittleWitch / NineTailFox / ScarecrowGhost (level = times paid) and gift inboxes.
+    - Old Sultan pack pass 2002700579 for SultanDragon.
+  - Pets rolled with Robux premium tickets can't be told apart, so the proposal is to return the tickets instead.
+  - Nothing changed in code or Studio.
+- 2026-12-08 Migration step 7 badges batch 2 (`MIGRATION_10781483581.md`): the user created 5 badges in the Dashboard (with the flag icons from `art/badges/v2/png/`), all enabled. Claude's own create via Open Cloud was refused (scope `legacy-universe.badge:manage-and-spend-robux` not authorized).
+  - `ReplicatedStorage.AchievementConfig` (Studio only, not published): `NewBadge` + new icon in `image =`: time 50h → 1680750322731606 (icon 130169093062003), help 50 → 4437775640526564 (93494774608132), steal 50 → 2538692930504074 (138493391628613), plant 1000 → 38122489004065 (128959387506139), fish 1000 → 1360893297007694 (101229836381275).
+  - Checked: config requires OK, 32 tiers, 10 mapped; GetBadgeInfoAsync names match, enabled, icons match config. Not Play-tested (Studio can't award badges).
+  - Backup: `backups/AchievementConfig_before_batch2_20261208.lua` (length + hash match Studio).
+- 2026-12-08 Migration restore v2: pets Robux-only + Sultan pack (Studio only, not published). User decided: everyone starts over with pets, no premium tickets back, and the old Sultan pack is given in the new game.
+  - `tools/old_items.py`:
+    - `pets` now lists only Robux pets (LittleWitch / NineTailFox / ScarecrowGhost). Level = number of payments, capped at 15. Payments come from `receipt_index.json` plus gift inbox counts.
+    - The full old list is kept as `petsAll` (info only).
+    - Checks the old Sultan pass 2002700579 via the public inventory API.
+    - Reads `SultanGift_v1/to_<uid>` and sets `sultanGift`.
+  - `RestoreItemsService`: new category `sultan` sets `Sultan_v1.promoSultan = true` for gift recipients; it applies on the next join. Old pass holders already get the pack through LegacyPasses.
+  - `tools/restore_push.py` writes `sultanGift`.
+  - Dry-run test passed with fake key `test_restore_sultan`; the key was deleted afterwards.
+  - The unrelated VipGui "event re-entrancy" warning was seen in Play.
+- 2026-12-08 Migration restore v2: REAL test on the owner account (One_moretime91 9360333174) in the new universe. Run in Studio Play, so it wrote real DataStores of universe 10781483581; nothing published.
+  - Pushed `RestoreItems_v1/u9360333174` and ran with `DevRestoreLive`.
+  - Given (checked in DataStores):
+    - LittleWitch Lv.1
+    - 13 rods in FishingShop_v1, each in the bag once, no duplicates
+    - otter rods Shell + Starfish
+    - plot quota count 60 with ref `restore_v2_old`
+  - The service printed `doneAt` and the notice "ได้รับของคืน 108 ชิ้น".
+  - Mounts/accessories/decor (16/6/10) went to the Studio test key `MountOwnership_v1/studio_xmas_mount_test`, because the place had a leftover `workspace.DevMountKeyOverride` (Studio-only switch; live servers ignore it).
+    - Removed that attribute in Edit (Studio only).
+    - Reopened the record: `done.mounts = nil`, `doneAt = nil`, so mounts are given on the next run.
+  - Studio then got stuck on "Start play hasn't finished yet", so the mount re-run is still pending.
+  - Other leftover Studio key overrides are still in the place: `DevOrchardKeyOverride`, `DevAchievementKeyOverride`, `DevOrderBoardKeyOverride`, `DevCropBookKeyOverride`.
+- 2026-12-08 Migration restore v2: finished the REAL owner test (new universe DataStores via Studio Play, not published).
+  - Studio was restarted by the user and reconnected as a new instance. The RestoreItemsService edits and the removed `DevMountKeyOverride` were still there.
+  - Re-ran with `DevRestoreLive`: only the reopened `mounts` category ran. `MountOwnership_v1/9360333174` now has 16 mounts, 6 accessories, 10 decor; `doneAt` is set.
+  - A third run did nothing (record already done; plot count stayed 60).
+  - Leftover: the Studio test key `MountOwnership_v1/studio_xmas_mount_test` now also holds those items (test data only).
+- 2026-12-08 Migration restore v2: Robux-only decor and Sultan by command (user request). Studio only, not published.
+  - `ServerScriptService.LegacyPasses`: removed the Sultan pack link (old pass 2002700579 → new 2109841831). Old pass holders no longer become Sultan automatically. Backup: `backups/LegacyPasses_before_noSultanAuto_20261208.lua`.
+  - `ServerScriptService.RestoreItemsService`: the `sultan` category now runs when the record has `sultan = true` (old pass or gift; old records with `sultanGift` still work). Backup: `backups/RestoreItemsService_before_sultanCmd_20261208.lua`.
+  - `tools/old_items.py`:
+    - Mount accessories and decor/seats are restored only if paid with Robux. The only such item is the Pumpkin Witch Hat in WitchBroomBundle (3728218685 / gift inbox `MountBundleGift_v1`); nobody bought it.
+    - Back items are not restored.
+    - Full owned lists are kept as `*All` fields for information.
+    - New `sultan` field.
+  - `tools/restore_push.py`: writes `sultan` instead of `sultanGift`.
+  - Tested `old_items.py` on the owner account: 0 accessories, 0 decor, Sultan restored by old pass. Nothing new pushed to DataStores.
+
+- 2026-12-08 `tools/old_items.py`: added a final "✅ จะได้ในเกมใหม่" summary listing exactly what the player gets after restore_push (rods, otter rods, Robux pets, mounts, Robux accessories/decor, plot quota, Sultan), the total, and what is not restored. Local tool only; tested on the owner account.
+- 2026-12-08 `tools/old_items.py`: Sultan pack is now restored for anyone who WAS Sultan in the old game: old pass, gift, old `Sultan_v1` `bundleGiven`/`promoSultan` (promo code, private inventory), or owning the Sultan dragon. Reads old `Sultan_v1/<uid>` (read-only). Tested: owner and Melyssa8822 → restore; keatsaree_01 → no. Local tool only.
+- 2026-12-08 `tools/old_items.py`: mounts are now restored only if paid with Robux (user request): MagicLlama (old pass 2039540565 or `MountGift_v1` gift) and WitchCatBroom (bundle 3728218685 or `MountBundleGift_v1` gift). Other mounts are listed as "ไม่คืน"; full list kept as `mountsAll`. Tested: owner → llama only (15 not restored); Melyssa8822 and keatsaree_01 → no mounts. Local tool only.
+- 2026-12-08 `tools/old_items.py`: rods are now restored only if paid with Robux (user request). Robux rods: NightMoth, SunBee, Phoenix, SakuraJelly, XmasTree, Froggy, checked by the player's own receipts in the receipt index. Coin rods and crafted otter rods are not restored (`rodsAll` / `petRodsAll` kept for info). A Robux rod with no own receipt (friend gift or promo code; gifts leave no receipt on the receiver side) shows a ⚠️ line and is left out unless the owner adds it by hand (`rodsUnsure`). Tested: owner → 6 rods; Melyssa8822 → SunBee flagged ⚠️; keatsaree_01 → none. Local tool only.
+- 2026-12-08 Rod origin check for restore v2 (user request). Local tools only, game untouched.
+  - New `tools/rod_promo_index.py`: reads the old game's 6 rod promo-code claim stores (read-only) into `migration_data/rod_promo_index.json` (18 codes, 11 players).
+  - `tools/old_items.py`: a Robux rod without an own receipt is now classified.
+    - From a code: ❌ not restored.
+    - Someone in the game bought that rod as a gift (5 rod gift receipts game-wide): ⚠️ shows the buyers' names and dates; the owner asks the player and adds the rod by hand.
+    - Neither: ❌ not restored.
+  - Tested: Melyssa8822 SunBee → ⚠️ (PeaUzi01 ×3, MIIXXC8); top0274 SunBee → code.
+  - The old version-history API is not readable with the key (403 INSUFFICIENT_SCOPE).
+- 2026-12-08 Restore v2: pets and mounts from promo codes or from friends are restored too (user request). Local tools only, game untouched.
+  - `tools/rod_promo_index.py` renamed to `tools/promo_index.py`. It now also reads the pet codes (Witch MG +1 level, Witch MMG max level, NineTailFox, ScarecrowGhost; only claims with `granted = true`) and the llama codes. Output: `migration_data/promo_index.json`.
+  - `tools/old_items.py`:
+    - Pet level = own buys + friend gifts + codes (MMG = Lv.15).
+    - ScarecrowGhost friend gifts (`ScarecrowGhostGift_v1` inbox) are now read.
+    - MagicLlama from a code is restored.
+    - Rods from codes are still not restored.
+  - Tested: 0xoARESox0 → Little Witch Lv.2 (2 codes) + llama (code); valynlnwza → Little Witch Lv.15 (MMG code).
+- 2026-12-08 `tools/old_items.py`: rods from promo codes are now restored too (user request; before they were marked ❌). Tested: 0xoARESox0 → 6 rods (4 from codes, 2 bought). Local tool only.
+- 2026-12-08 Sultan: removed the free daily Premium ticket (user request). Studio only (new place 102328261836626), not published.
+  - `ReplicatedStorage.SultanConfig`: `DAILY_PREMIUM_TICKETS` 1 → 0 (0 = off).
+  - `ServerScriptService.SultanService`: `giveDaily` returns at once when `DAILY_PREMIUM_TICKETS <= 0`. Bundle, pet and other Sultan perks are unchanged.
+  - `StarterPlayerScripts.SultanShopGui`: removed the 💎 "free Premium tickets daily" perk row.
+  - `StarterPlayerScripts.PlantLimitGui`: removed "ตั๋วพรีเมียมฟรีทุกวัน / free premium tickets daily" from the Sultan text.
+  - The `Sultan_Perk3_*` Localization keys and the TextEn line are left in place, unused.
+  - All 4 scripts compile. Not play-tested.
+  - Backups: `backups/{SultanConfig,SultanService,SultanShopGui,PlantLimitGui}_before_noDailyPremium_20261208.lua` (byte sizes match Studio).
+- 2026-12-08 Premium gacha ticket removed (user request). Players' Premium tickets become Normal tickets, 1:1. Studio only (new place 102328261836626), not published.
+  - `ServerScriptService.GachaTickets`: `normalize` adds `counts.Premium` to `Normal` and drops the Premium pity. The change is saved on the next ticket write; until then the shown count is already merged. `TYPE_ALIAS` maps "Premium" → "Normal" in Get/Add/Spend/SpendAndRoll/Refund/GetPity, so old callers and old promo codes still work. The `GachaTickets_Premium` attribute is cleared.
+  - `ReplicatedStorage.GachaConfig`: `TicketTypes.Premium` removed, so the gacha shows only the Normal and Levels & Shards tabs.
+  - Rewards that gave Premium now give Normal (same amount):
+    - `CropBookConfig.TICKET_TYPE`
+    - `ChristmasGiftConfig`: cycle day 7 x1, 25 Dec x2
+    - `CommunityReward`: 5
+    - `SultanService`: bundle 10
+    - `BirthdayEventService`
+    - `OrderBoardService`: weekly
+    - `CropContest`: ranks
+    - `CompensationConfig`
+    - `AdminGive`: the `premium` kind now gives Normal
+  - Texts changed from 💎 Premium to 🎟️ Normal/gacha ticket in CropBook, CommunityReward(+Gui), BirthdayEvent(Service+Gui), OrderBoard(Service+Gui), CropContest(+Gui), SultanService notify, `Localization.Sultan_Perk2_Desc`, `TextEn` (new patterns added; old ones kept).
+  - Play test: account with 12 Premium showed 12 Normal and no Premium tab. Screenshot only, no clicks, no rolls. No errors in output.
+  - Backups: `backups/{GachaConfig,GachaTickets,CropBookConfig,CropBook,ChristmasGiftConfig,CommunityReward,CommunityRewardGui,SultanService,Localization,BirthdayEventService,BirthdayEventGui,OrderBoardService,OrderBoardGui,CropContest,CropContestGui,CompensationConfig,AdminGive,TextEn}_before_noPremium_20261208.lua` (size + hash match Studio).
+- 2026-12-08 Rainbow butterfly wings (Kindness Shop back item) 50% thinner again (user request). Studio only, not published.
+  - `Handle.Size` Z 0.35 → 0.175 (width 5, height 3.70 unchanged) in `ServerStorage.OrchardTemplates.BackRainbowWings` (worn) and `ReplicatedStorage.OrchardBackPreviews.BackRainbowWings` (shop/bag picture).
+  - Checked by screenshot of a temporary copy (deleted after). Wings already worn in a running server keep the old size until re-equipped.
+  - Backup: `backups/BackRainbowWings_before_thinner3_20261208.lua` (old size + restore snippet).
+- 2026-12-08 Sultan name tag: 5 styles to choose from (user request, from the user's reference picture). Studio only (place 102328261836626), not published.
+  - Styles: 👑 Royal Gold (default), 🐱 Cute Cat, 💠 Neon Blue, ✨ Stardust, ⚡ Ink Bolt. Each one changes the SULTAN word (font, gradient, stroke), the name (colour, font) and the status line (capsule colour + symbols at both ends). The status text keeps the colour the player chose.
+  - Decorations are 6 PNGs drawn by `tools/sultan_tag_art.py` → `art/sultan_tags/`, uploaded 2026-12-08:
+    - crown 116684052440747
+    - sparkle 70641671867745
+    - cat 139103247591452
+    - orbit 75935090825750
+    - neon 131454687519668
+    - ink 96505107297239
+  - `ReplicatedStorage.VipConfig`: `SULTAN_STYLES`, `DEFAULT_SULTAN_STYLE = "gold"`, `GetSultanStyle`.
+  - `ServerScriptService.VipService`: `style` saved in `VipTitle_v1` next to title/colour; Attribute `SultanTagStyle`; new `VipRequest "style"` action (Sultan only, 3 s cooldown). "save" keeps the style.
+  - `ServerScriptService.PlayerNameTags`: `buildDeco` puts the images in `VipText.SultanDeco`. Back images use ZIndex 4: ZIndex 2 did not show behind the word. The Title row is now a capsule row, with the background shown only for Sultans. `ClipsDescendants` is off. Non-Sultan VIP tags look as before.
+  - `StarterPlayerScripts.VipGui`: new "👑 Sultan Tag Style" row of 5 buttons, shown only to Sultans. Tapping one saves at once.
+  - Play test:
+    - All 5 styles were checked by setting the Attribute on the server, with screenshots. Nothing was saved.
+    - The VIP window with the new row was opened by script and fits on screen.
+    - Not tested: tapping a style button (it saves to the real DataStore), and phone screens.
+  - Backups: `backups/{VipConfig,VipService,PlayerNameTags,VipGui}_before_sultanStyles_20261208.lua` (size + hash match Studio).
+
+## 2026-12-09 — Sultan name tags v2: look like the reference picture (Studio only, not published)
+- Cut the 5 designs out of the user's reference picture with rembg (`tools/sultan_tag_cutout.py`), then split each one into a header image (SULTAN + decorations) and a status frame with the sample text erased (`tools/sultan_tag_parts.py`; the ink status strip is redrawn). Files are in `art/sultan_tags/ref_cut/`.
+- Uploaded 10 images. Heads: gold 123764734792078, cat 106043202794412, neon 94771911290185, star 112135724949957, ink 115870293244644. Frames: gold 78266758224911, cat 86397044929664, neon 140312486729173, star 111757469458861, ink 111540382499666.
+- `ReplicatedStorage.VipConfig`: each style now has `head`/`frame` (set via `REF(...)`) and `title.color` (the ref text colour; used while the player's title colour is still the default gold).
+- `ServerScriptService.PlayerNameTags`:
+  - The "SultanHead" ImageLabel replaces the drawn SULTAN text and the deco images (scale 0.5). For neon/star/ink the name overlaps the bottom of the plate, like the ref.
+  - The status line sits in a "RefFrame" 9-slice image instead of the pill. The name and status stay live text.
+- Play test (screenshots, attributes set on the server): gold, cat, neon, star and ink all show the new look. Cat rechecked after the text colour fix: purple text with a white outline, easy to read on the white frame.
+- Backups: `backups/VipConfig_before_refLook_20261209.lua`, `backups/PlayerNameTags_before_refLook_20261209.lua`.
+
+## 2026-12-09 — Sultan tag: "Classic" style + live preview in the Sultan window (Studio only, not published)
+- `ReplicatedStorage.VipConfig`:
+  - New style `classic` (มาตรฐาน / Classic, 🌟, `classic = true`), listed first. It is the original Sultan tag: 👑 + SULTAN gold-purple shimmer, no images.
+  - `DEFAULT_SULTAN_STYLE` changed from "gold" to "classic", so Sultans who never picked a style keep the old look.
+- `ServerScriptService.PlayerNameTags`: a `classic` style draws the old Sultan tag.
+- `ServerScriptService.VipService`: no change. It already accepts any id in SULTAN_STYLES.
+- `StarterPlayer.StarterPlayerScripts.VipGui`:
+  - The preview box now shows the chosen style: header image, name font/colour, and the 9-slice status frame. The box is 150 px tall for image styles.
+  - Tapping a style updates the preview at once (`pendingStyle`). The save waits out the 3 s cooldown and then sends only the latest pick (`flushStyle`).
+  - The style buttons are now a 3×2 grid.
+- Play test: the neon preview showed the header and frame correctly, but the status frame was much too wide (AutomaticSize loop with the child image). The width is now set from TextService. Rechecked in Play: neon, classic, cat and ink previews all look right (frame fits the text, cat text purple).
+- Backups: `backups/{VipConfig,PlayerNameTags,VipService,VipGui}_before_classicPreview_20261209.lua` (size + hash match Studio).
+
+## 2026-12-09 — Name tags shrink when the camera zooms out (Studio only, not published)
+- Problem: the name tag is a fixed pixel size, so on zoom-out the character shrinks but the tag does not. The new Sultan image headers looked huge.
+- New `StarterPlayer.StarterPlayerScripts.NameTagScale` (LocalScript):
+  - Every 0.1 s it adds/updates a UIScale "DistScale" in every player's `PlayerNameTag`: scale = clamp(14 / distance, 0.3, 1), in steps of 0.05.
+  - It shifts `SizeOffset` to ((1-s)/2, 0.5-(1-s)), because UIScale shrinks toward the top-left corner. This keeps the tag centred with its bottom edge in the same place.
+  - It applies to all tags (normal, VIP, Sultan). Nothing changes on the server.
+- `ServerScriptService.PlayerNameTags`: `REF_SCALE` 0.5 → 0.42 (Sultan header images slightly smaller next to the name).
+- Play test with the first formula (linear, 0.8 at 28 studs): the tag stayed in the right place but was still too big. The new proportional formula has not been checked in Play yet (the Studio MCP Play control got stuck).
+- Backup: `backups/PlayerNameTags_before_distScale_20261209.lua`. NameTagScale is new (delete it to undo).
+
+## 2026-12-09 — Carrot rod v2 look from the user's picture (Blender only so far, Studio not changed)
+- New `art/carrot_rod/build_carrot_rod.py` (headless Blender, same frame as frog rod v2: +Z up, hand at origin, show side -X, reel/guides -Y). Output `art/carrot_rod/out/`: `CarrotRod.glb` (19.3k tris, 12 colour meshes) + `CarrotBobber.glb` (2.7k tris) + previews.
+  - Rod: thick bamboo pole with dark joints (tip eyelet at (0, -0.273, 4.338) before import), green vine + 7 leaves + 2 curls, orange bow at the carrot top, 3 silver guides, big striped carrot grip with a leafy tuft at the butt, carrot-slice reel wound with beige line, mini-carrot crank knob, leaf sprout at the tip.
+  - Bobber: bunny-head charm (line attach (0,0,0.598)), little carrot lure, silver hook; origin = water line.
+- Parked old `Rod_Carrot` template + preview model in `ServerStorage._Park_CarrotV1_20261209` while working → to be saved as `backups/_Park_CarrotV1_20261209.rbxm` and removed from the place.
+- Waiting for the user to approve the Blender look before upload. Not uploaded, not published.
+- 2026-12-09 (later): user asked the grip and pole 20% smaller. `build_carrot_rod.py` new `SZ = 0.8` scales the carrot grip (length 1.6→1.28, radius 0.31→0.248), the bamboo pole (length 3.75→3.0, radius 0.125/0.07→0.1/0.056) and the positions on them (joints, bow, guides, bend, reel moved in to the thinner carrot). Leaves, bow, reel, tuft and bobber keep their size. Rod now 19.0k tris, bbox z -1.37..3.64, tip eyelet (0, -0.215, 3.483). Blender only, not uploaded.
+- 2026-12-09 PolicyService for paid luck items (Roblox "Paid random items" rule; audit item 2). Studio only (new place 102328261836626), not published.
+  - New `ReplicatedStorage.PaidRandomPolicy` (ModuleScript): `IsRestricted(player)` (unknown = restricted, waits up to 5 s), `IsKnownRestricted`, `Message`, TH/EN text.
+  - New `ServerScriptService.PaidRandomPolicyService` (Script): asks `GetPolicyInfoForPlayerAsync` on join (3 tries; failure = restricted) and sets player attributes `PaidRandomRestricted` and `PaidItemTradingAllowed`. Studio switch: workspace attribute `DevPaidRandomRestricted` (true/false).
+  - Purchase blocked with a message for restricted players:
+    - Server: gifts in `LuckBoosterGift`, `PremiumPetGift`, `NineTailFoxGift`, `ScarecrowGhostGift`, `SultanService` (Sultan gift) and `FishingShop` (rod gift); `PremiumPetService` (buy/level up Robux pets); `RodShowcase` (otter rod stands).
+    - Client: `PlantLimitGui` (x100 scarecrow), `FishingShopGui` (Robux rods), `SultanShopGui` (Sultan pass).
+  - Paid luck turned off for players known to be restricted (pass bought outside the game): Sultan luck x2 (`LuckConfig.Combine`), Sultan minimum plant quality / produce star (`SultanConfig`), luck from Sultan/Premium-rarity pets (`PetSystem.PetManager` luck provider).
+  - Premium gacha tickets were already checked in `GachaService` (unchanged).
+  - Not covered: Robux rods / x100 scarecrows a restricted player already has (gift or Sultan bundle) still work.
+  - Checked: all 14 scripts compile; Edit-mode test with fake players (allowed / restricted / unknown) gives the expected luck, minimum quality and block result. Play test not done: MCP start_stop_play hung ("Start play hasn't finished yet"). The test attribute was removed afterwards.
+  - Backups (byte sizes match Studio): `backups/{FishingShop,FishingShopGui,LuckBoosterGift,LuckConfig,NineTailFoxGift,PetManager,PlantLimitGui,PremiumPetGift,PremiumPetService,RodShowcase,ScarecrowGhostGift,SultanConfig,SultanService,SultanShopGui}_before_paidRandomPolicy_20261209.lua`. To undo, also delete the 2 new scripts.
+- 2026-12-09: Carrot rod v2 + carrot bobber put into Studio (user: "อัปโหลดเลย").
+  - Uploads (group 642396060, Approved): rod `CarrotRod_v2_ref` = Model asset 133469315290514, bobber `CarrotBobber_v1_ref` = Model asset 103062459125796. Import frame checked: Roblox local = (-bx, bz, by) about the inserted model's pivot (= Blender origin).
+  - `ServerStorage.FishingTemplates.Rod_Carrot`: the 18 old Parts were replaced by 12 MeshParts named by colour (the carrot grip is `Grip`), placed as Handle × grip rotation (X axis, the old 55° tilt) × import frame, so the hand stays at the Handle. Each is anchored, no collide/query/touch, massless, no shadow, welded to Handle, and has `SourceAsset`. A new invisible `Pole` runs from the carrot top to the tip eyelet. `RodTip` is at (0, 1.822, -2.976) in Handle space (was (0, 3.614, -5.161)), so the rod is shorter, as the user asked.
+  - `ReplicatedStorage.ItemPreviewModels.Rod_Carrot` = a copy of the new template.
+  - New `FishingTemplates.Bobber_Carrot`: invisible `Center` (PrimaryPart, origin = water line) + 9 anchored MeshParts; `LineAttach` (0, 0.598, 0) on the bunny ring.
+  - `ServerScriptService.FishingSystem` `ROD_BOBBER.Carrot` added: template `Bobber_Carrot`, lift 0.01, cream line. Backup `backups/FishingSystem_before_carrotBobber_20261209.lua` (size + hash match Studio).
+  - Checked in an Edit screenshot next to the old rod (`art/carrot_rod/studio_old_vs_new.jpg`). Not Play-tested (in hand / cast), product icon not redone. Old template + preview are still parked in `ServerStorage._Park_CarrotV1_20261209` until the user saves it to `backups/_Park_CarrotV1_20261209.rbxm`. Studio only, not published.
+- 2026-12-09: the user saved the parked old carrot rod (it came in as `backups/FishingSystem_before_carrotBobber_20261209.rbxm`; it held `_Park_CarrotV1_20261209` with the old Rod_Carrot + Preview_Rod_Carrot, so it was renamed to `backups/_Park_CarrotV1_20261209.rbxm`). `ServerStorage._Park_CarrotV1_20261209` was deleted from the place. To restore: right-click ServerStorage → Insert from File. Studio only, not published.
+- 2026-12-09 Fish odds window for rods (Roblox "Paid random items" rule: show the % before purchase; audit item 3). Studio only (new place 102328261836626), not published.
+  - `ReplicatedStorage.FishingConfig` new functions (same formula as `FishingSystem.rollFish` + `onBite`; if that formula changes, change these too):
+    - `RodOdds(rodId, zone, {bait, auto, night, now})` gives the junk %, the % for each tier (Common/Rare/Legendary/Secret), the % for each fish and each junk item. All outcomes add up to 100%.
+    - `StarOdds(rodId)` gives the star % (includes MinStar).
+    - `FormatOdds(p)` shows at least 4 digits after the first non-zero digit.
+    - `ODDS_TIERS`.
+  - Not included in the odds: the lake trash-event bonus, otter rods and the Loy Krathong buff (that one only changes which fish within the same tier).
+  - `StarterPlayerScripts.FishingShopGui`:
+    - Every rod row has a new "📊 ดูโอกาสปลา / Odds details" button. The stats text was made shorter (36 → 18) to make room for it.
+    - The button opens a new `OddsPanel` window with bait buttons (none, ⭐1–5) and water buttons. The numbers update right away.
+    - The window shows: the % for junk and each tier, the % for each fish name, each junk item, the star %, and a note that the numbers are rounded.
+  - Checked:
+    - Both scripts compile.
+    - In Edit (NightMoth, Phoenix, Dragonfly × 4 waters × bait none/⭐5): the % sum to 1.000000, and the star % sum to 1.
+    - All names the GUI uses exist.
+  - Not checked: how the window looks in Play (the Play MCP hangs; Play clicks use the real account).
+  - Backups (byte sizes match Studio): `backups/FishingConfig_before_rodOdds_20261209.lua`, `backups/FishingShopGui_before_rodOdds_20261209.lua`.
+- 2026-12-09 Coin trades follow PolicyService `IsPaidItemTradingAllowed` (coins can be bought with Robux, so they count as a paid item; audit item 4). Studio only (new place 102328261836626), not published.
+  - `ServerScriptService.CoinTradeService`:
+    - A trade goes through only when both the sender and the receiver have the player attribute `PaidItemTradingAllowed == true`.
+    - `false` gives a TH/EN message (separate messages for "your account" and "this player").
+    - `nil` (the check is not finished yet) gives "try again in a few seconds".
+    - `CoinTradeInfo` now also returns `tradeBlocked` and `tradePending`.
+  - `StarterPlayerScripts.CoinTradeGui`: shows the message and greys out Confirm when you, or the player you trade with, are not allowed.
+  - `ServerScriptService.PaidRandomPolicyService`: new Studio switch, workspace attribute `DevPaidItemTradingAllowed` (true/false).
+  - Checked:
+    - All 3 scripts compile.
+    - Edit test with fake players: both allowed → trade; sender or receiver false → blocked; nil → wait.
+  - Not checked: a Play test.
+  - Backups (byte sizes match Studio): `backups/{CoinTradeService,CoinTradeGui,PaidRandomPolicyService}_before_tradePolicy_20261209.lua`.
+- 2026-12-09 Playtime rewards stop while the player is AFK (Roblox rule: no rewards for leaving the game open; audit item 5). Studio only (new place 102328261836626), not published.
+  - `ReplicatedStorage.PlaytimeConfig`: new `AFK_IDLE_SECONDS = 300` and `IDLE_REPORT_STALE = 40`; the header comment no longer says AFK counts.
+  - `ServerScriptService.PlaytimeRewards`:
+    - Listens to the `ReportIdle` RemoteEvent, which `AfkIdleReporter` sends every 10 s.
+    - Counts as idle when the reported idle time plus the time since that report is 300 s or more, or when no report has come in for over 40 s. Joining counts as just moved.
+    - While idle, nothing counts: free ticket progress, daily coin milestones (`dayOnline`) and total playtime (`totalOnline`, leaderboard). Day rollover and saving still run.
+    - Sets the player attribute `PlaytimeAfkPaused`.
+  - `StarterPlayerScripts.PlaytimeGui`: while `PlaytimeAfkPaused` is on, shows "⏸️ หยุดนับ (ไม่ได้ขยับ) · ขยับเพื่อนับต่อ" / "⏸️ Paused (idle) · move to keep counting".
+  - Checked:
+    - All 3 scripts compile.
+    - Edit test of `isAfk`: no report yet → counting; 296 s idle → paused; reports stopped for 45 s → paused.
+  - Not checked: a Play test.
+  - Note: AFK rejoin still resets the idle time on the new server, so item 1 is still needed.
+  - Backups (byte sizes match Studio): `backups/{PlaytimeRewards,PlaytimeConfig,PlaytimeGui}_before_afkPause_20261209.lua`.
+
+## 2026-12-09 — Carrot rod shop preview faces the same way as the Frog rod (Studio only, not published)
+- Cause: `ItemFactory` gives every rod preview a 90° turn (`Handle.PivotOffset = CFrame.Angles(0, rad(90), 0)`) so the shop camera sees the rod from the side. But a copy of `Rod_Carrot` is saved in `ReplicatedStorage.ItemPreviewModels` without that turn, and ItemFactory skips names that already exist. So the Carrot rod showed up standing upright, pointing the other way.
+- Fix: set `ReplicatedStorage.ItemPreviewModels.Rod_Carrot.Handle.PivotOffset` to `CFrame.Angles(0, math.rad(90), 0)`, the same as the other saved rod previews (Bamboo, Kitty, Candy…). The tip now points along +X like Rod_Froggy. The in-hand rod (`ServerStorage.FishingTemplates.Rod_Carrot`) is unchanged.
+- Checked in Play by script: the shop's preview copy has the turn. A screenshot was not possible because Studio did not draw 3D or viewports during that test.
+- Backup / restore: `backups/RodCarrotPreview_before_pivot90_20261209.lua`.
+
+## 2026-12-09 — Kitty rod v2 look from the user's picture (Blender only so far)
+- New `art/kitty_rod/build_kitty_rod.py` (headless Blender, same frame as carrot/frog v2: +Z up, hand at origin, show side -X, reel/guides -Y). Output `art/kitty_rod/out/`: `KittyRod.glb` (25.3k tris, 17 colour meshes) + `KittyBobber.glb` (1.1k tris) + previews.
+  - Rod: sleeping cream cat with orange patches at the butt, its front leg = grip ending in a big paw with pink beans, pink pole bent toward the reel side, 4 white collars + silver guides, pink yarn-ball reel with silver crank, pink line up the guides, little white cat head at the tip with a pink collar + gold bell. Tip eyelet (0.02, -0.554, 4.135) before import.
+  - Bobber: red top / white bottom float, short line + silver hook; line attach (0, 0, 0.466), origin = water line.
+- Parked old `Rod_Kitty` template + preview model in `ServerStorage._Park_KittyV1_20261209` → to be saved as `backups/_Park_KittyV1_20261209.rbxm` and removed from the place.
+- Waiting for the user to approve the Blender look before upload. Not uploaded, Studio rod unchanged, not published.
+- 2026-12-09: Kitty rod v2 + Kitty bobber put into Studio (user: "อัปโหลดเลย"). Studio must be logged in as One_moretime91 to upload to the group (Onezanoro got PERMISSION_DENIED).
+  - Uploads (group 642396060, Approved): rod `KittyRod_v2_ref` = Model asset 74245511736596, bobber `KittyBobber_v1_ref` = Model asset 107190357935470. Import frame again = (-bx, bz, by) about the inserted model's pivot (= Blender origin).
+  - `ServerStorage.FishingTemplates.Rod_Kitty`: the 27 old Parts were replaced by 17 MeshParts named by colour (the cat body + leg is `Grip`, the pink pole mesh is `PinkPole`), placed as Handle × the old 55° grip tilt × import frame. Anchored, no collide/query/touch, massless, no shadow, welded to Handle, `SourceAsset` attribute. New invisible `Pole` from the paw to the tip eyelet; `RodTip` at (-0.02, 1.918, -3.705) in Handle space (was (0, 3.614, -5.161)). Pole colour warmed to (255,150,172) in Studio and in the script.
+  - `ReplicatedStorage.ItemPreviewModels.Rod_Kitty` = a copy of the new template, `Handle.PivotOffset` kept at 90°.
+  - New `FishingTemplates.Bobber_Kitty`: invisible `Center` (PrimaryPart, origin = water line) + 4 MeshParts; `LineAttach` (0, 0.466, 0).
+  - `ServerScriptService.FishingSystem` `ROD_BOBBER.Kitty` added: template `Bobber_Kitty`, lift 0.01, pink line. Backup `backups/FishingSystem_before_kittyBobber_20261209.lua` (size + byte-sum match Studio).
+  - Checked in an Edit screenshot next to the old rod (`art/kitty_rod/studio_old_vs_new.jpg`); test copies deleted. Not Play-tested (in hand / cast), product icon not redone. Old template + preview still parked in `ServerStorage._Park_KittyV1_20261209` until the user saves it to `backups/_Park_KittyV1_20261209.rbxm`. Studio only, not published.
+- 2026-12-09: the user saved the parked old Kitty rod as `backups/_Park_KittyV1_20261209.rbxm` (old Rod_Kitty + Preview_Rod_Kitty). `ServerStorage._Park_KittyV1_20261209` was deleted from the place. To restore: right-click ServerStorage → Insert from File. Studio only, not published.
+
+## 2026-12-09 — Candy rod v2 (เบ็ดลูกกวาด) rebuilt from the user's picture (Studio only, not published)
+- New `art/candy_rod/build_candy_rod.py` (headless Blender, same frame as kitty/carrot v2). Output `art/candy_rod/out/`: `CandyRod.glb` (21.6k tris, 17 colour meshes) + `CandyBobber.glb` (2.5k tris) + previews.
+  - Rod: thick red/white candy-cane pole with helical stripes and a crook at the top (the line hangs from its end), 3 white wire-coil guides, mint ribbon + bow with mint/lilac/blue tails, red/white swirl lollipop reel, smiling wrapped candy at the butt (pale-blue wrapper; `WrapShell` is see-through in Studio, Transparency 0.6). Tip eyelet (0, -0.497, 2.838) in Blender.
+  - Bobber: red/white striped wrapped candy at the water line + green gumdrop on the line above; line attach (0, 0, 0.47).
+- Uploads (group 642396060, Approved): rod `CandyRod_v2_ref` = Model asset 135732057003751, bobber `CandyBobber_v1_ref` = Model asset 138631781278662.
+- `ServerStorage.FishingTemplates.Rod_Candy`: old Parts replaced by 17 MeshParts named by colour (butt candy = `Grip`), placed as Handle × 55° grip tilt × import frame (-bx, bz, by); anchored, no collide/query/touch, massless, no shadow, welded to Handle, `SourceAsset` attribute. New invisible `Pole`; `RodTip` at (0, 1.221, -2.610) in Handle space (was (0, 3.614, -5.161)).
+- `ReplicatedStorage.ItemPreviewModels.Rod_Candy` = copy of the new template, `Handle.PivotOffset` kept at 90°.
+- New `FishingTemplates.Bobber_Candy` (same layout as Bobber_Kitty: invisible `Center` + 7 MeshParts, `LineAttach` (0, 0.47, 0)).
+- `ServerScriptService.FishingSystem` `ROD_BOBBER.Candy` added (template `Bobber_Candy`, lift 0.01, white-grey line). Backup `backups/FishingSystem_before_candyBobber_20261209.lua` (size + byte-sum match Studio).
+- Old template + preview parked in `ServerStorage._Park_CandyV1_20261209` until the user saves it to `backups/_Park_CandyV1_20261209.rbxm`.
+- Not Play-tested (in hand / cast), product icon not redone.
+- 2026-12-09 (later), Candy rod fixes after the Studio screenshot (Studio only, not published):
+  - Butt-candy wrapper `WrapShell` Transparency 0.6 → 0.85 (face was hard to see).
+  - Face parts now sit on the candy surface; eyes/blush/highlights were inside-out spheres (mirrored basis in `osph`), so Roblox culled their fronts and showed only crescents. `osph` now flips those; striped tubes, caps and the lollipop disk get explicit outward faces (`oriented_face`); previews render with back-face culling like Roblox.
+  - Line runs straight from the top guide to the crook eyelet (removed a stray bend point, as the user marked).
+  - Re-uploaded (group 642396060, Approved): rod `CandyRod_v2c_ref` = 88587438830219 (used), bobber `CandyBobber_v1c_ref` = 119162379335881 (used). 135732057003751 / 108101429381959 / 138631781278662 are earlier uploads, not used.
+  - MeshParts in `FishingTemplates.Rod_Candy`, `ItemPreviewModels.Rod_Candy` and `FishingTemplates.Bobber_Candy` swapped to the new meshes (same names, colours, transforms; RodTip unchanged). Checked in an Edit screenshot: face shows clearly.
+- 2026-12-09: the user saved the parked old Candy rod as `backups/_Park_CandyV1_20261209.rbxm` (old Rod_Candy + Preview_Rod_Candy). `ServerStorage._Park_CandyV1_20261209` and the test copies `workspace._CandyLook` were deleted from the place. To restore: right-click ServerStorage → Insert from File. Studio only, not published.
+
+## 2026-12-09 — Rainbow star rod v2 look from the user's picture (Blender only so far)
+- New `art/rainbow_rod/build_rainbow_rod.py` (headless Blender, same frame as carrot/kitty v2). Output `art/rainbow_rod/out/`: `RainbowRod.glb` (28.6k tris, 20 colour meshes) + `RainbowBobber.glb` (3.0k tris) + previews.
+  - Rod: pastel rainbow pole in 7 segments (purple → blue → mint → yellow → peach → pink → lilac) with cream collars and 4 gold guides, bent toward the reel side; smiling yellow star on a little cloud at the tip (star centre (0, -0.481, 4.34), tip eyelet (0, -0.463, 3.885) before import); pink bow on the purple segment; lavender grip with gold bands and butt cap; smiling star charm hanging from the butt; gold reel with a rainbow lollipop swirl face and a star crank knob; white line.
+  - Bobber: smiling yellow star with pink/blue/mint ribbon streamers; line attach (0, 0, 0.301), origin = water line.
+- Old light + sparkles (PointLight 1.4/7 + sparkle ParticleEmitter on the invisible `StarCore`) are to be kept and moved to the new star (user: "เก็บแสงไว้").
+- Parked old `Rod_Rainbow` template + preview model in `ServerStorage._Park_RainbowV1_20261209` → to be saved as `backups/_Park_RainbowV1_20261209.rbxm` and removed from the place.
+- Waiting for the user to approve the Blender look before upload. Not uploaded, Studio rod unchanged, not published.
+- 2026-12-09: Rainbow rod v2 + star bobber put into Studio (user: "อัปโหลดเลย").
+  - Uploads (group 642396060, Approved): rod `RainbowRod_v2_ref` = Model asset 70907198632901, bobber `RainbowBobber_v1_ref` = Model asset 91726538801389. Import frame (-bx, bz, by) about the model pivot, checked again.
+  - `ServerStorage.FishingTemplates.Rod_Rainbow`: the 22 old Parts were replaced by 20 MeshParts named by colour (the lavender grip is `Grip`), placed as Handle × the old 55° grip tilt × import frame; anchored, no collide/query/touch, massless, no shadow, welded to Handle, `SourceAsset`. New invisible `Pole` from the grip top to the eyelet under the cloud; `RodTip` at (0, 1.849, -3.448) in Handle space (was (0, 3.614, -5.161)).
+  - Light kept (user): the old `StarCore` (PointLight 1.4 / range 7 + sparkle ParticleEmitter) is now invisible (was a neon ball) and sits at the new smiling star.
+  - `ReplicatedStorage.ItemPreviewModels.Rod_Rainbow` = a copy of the new template, `Handle.PivotOffset` kept at 90°.
+  - New `FishingTemplates.Bobber_Rainbow`: invisible `Center` (PrimaryPart, origin = water line) + 8 MeshParts; `LineAttach` (0, 0.301, 0).
+  - `ServerScriptService.FishingSystem` `ROD_BOBBER.Rainbow` added: template `Bobber_Rainbow`, lift 0.01, white → pale yellow line. Backup `backups/FishingSystem_before_rainbowBobber_20261209.lua` (size + byte-sum match Studio).
+  - Checked in an Edit screenshot next to the old rod (`art/rainbow_rod/studio_old_vs_new.jpg`); test copies deleted. Not Play-tested (in hand / cast / light), product icon not redone. Old template + preview still parked in `ServerStorage._Park_RainbowV1_20261209` until the user saves it to `backups/_Park_RainbowV1_20261209.rbxm`. Studio only, not published.
+- 2026-12-09: the user saved the parked old Rainbow rod; it came in as `backups/FishingSystem_before_rainbowBobber_20261209.rbxm` (holds `_Park_RainbowV1_20261209` with Rod_Rainbow + Preview_Rod_Rainbow), so it was renamed to `backups/_Park_RainbowV1_20261209.rbxm`. `ServerStorage._Park_RainbowV1_20261209` was deleted from the place. To restore: right-click ServerStorage → Insert from File. Studio only, not published.
+- 2026-12-09 — กระต่ายสัตว์เลี้ยง (`PastelPinkRabbit`) v2 จากรูปของผู้ใช้: สคริปต์ Blender ใหม่ `art/rabbit_pet/build_rabbit.py` → `art/rabbit_pet/v1/` (GLB 9 ชิ้น: Body+โบว์+กระดิ่ง, Head+หน้า, EarL/R, ArmL/R, LegL/R, Tail ~22k tris, สูง 2.7) + ภาพพรีวิว · ยังไม่อัปโหลด ยังไม่แตะ Studio (รอผู้ใช้ดูหน้าตาและ Save to File ตัวเดิม) · ผู้ใช้สั่งเพิ่ม: เอาเพชร/ออร่าเดิมออก, เปลี่ยนชื่อเป็น "กระต่ายน้อย" (ยังไม่ทำ)
+- 2026-12-09 — กระต่ายน้อย v2 หน้าใหม่ (ผู้ใช้: แก้หน้าตาก่อน): `art/rabbit_pet/build_rabbit.py` → `art/rabbit_pet/v2/` ตาโตกลมลงต่ำ ประกายใหญ่+เล็ก, แก้มชมพูใต้ตา (เอาก้อนแก้มนูนออก), จมูกสามเหลี่ยมชมพู, ปากยิ้มอ้ารูป D + ลิ้น (แผ่นแบนบนหน้า), เอาเส้นจมูก-ปากออก, เพิ่มภาพ `preview_face.png` · ยังไม่อัปโหลด ยังไม่แตะ Studio
+- 2026-12-09 — กระต่ายน้อย v3 (ผู้ใช้: ยังไม่เหมือนรูป → ทำตามแผน): `art/rabbit_pet/build_rabbit.py` → `art/rabbit_pet/v3/` · หน้าเป็น texture `face.png` (UV ฉายด้านหน้า: ตาไล่สี+ประกาย, แก้มฟุ้ง, จมูก, ปาก ω+ลิ้น) บนชิ้น `RabbitHead__FaceTex` · ขนเป็นปุยเล็กๆ (voronoi) ยกเว้นกลางหน้า · หัวโมจิ, หูทรงช้อนโคนชิด, ตัวลูกแพร์, โบว์มีรอยพับ+หางยาว · พรีวิว Eevee + `compare.png` เทียบรูป (`ref.webp`) · 38.6k tris (หัว 12.3k) · สคริปต์ v2 เก็บที่ `v2/build_rabbit_v2.py` · ยังไม่อัปโหลด ยังไม่แตะ Studio
+- 2026-12-09 — กระต่ายน้อย v4 ตามรูปใหม่ + แนวทางของผู้ใช้ (ทรงกลม/ทรงรีล้วน, ไม่มีขน/texture, หน้าเป็นรูปทรงพื้นฐาน, โบว์+กระดิ่งแยก Object, แยกชิ้นเพื่อ Rig): `art/rabbit_pet/build_rabbit.py` → `art/rabbit_pet/v4/` · 11 ชิ้น: Body, Head (+ตา ประกาย แก้ม จมูก ปาก ω ลิ้น), EarL/R (ทรงรีขาว+ชมพู), ArmL/R, LegL/R, Tail, **Bow**, **Bell** (PIVOT Bow/Bell ใหม่) · 17k tris (เดิม v3 38.6k) · สคริปต์ v3 เก็บที่ `v3/build_rabbit_v3.py` · ยังไม่อัปโหลด ยังไม่แตะ Studio
+- 2026-12-09 — กระต่ายน้อย v5 (ผู้ใช้: แก้อีก): `art/rabbit_pet/build_rabbit.py` → `art/rabbit_pet/v5/` · ตาโต+ห่างขึ้น, ปากอ้าห้อยใต้เส้น ω + ลิ้นใหญ่ขึ้น, แก้มชมพูใหญ่ขึ้น, หัวป่องล่างเล็กน้อย, ห่วงโบว์กลมขึ้น หางโบว์กว้างขึ้น, เท้าใหญ่ขึ้น, ไฟพรีวิวสีขาว · ยังทรงง่าย ไม่มีขน/texture 17k tris · ยังไม่อัปโหลด ยังไม่แตะ Studio
+- 2026-12-09 — กระต่ายน้อย ลองใส่ texture ขน (ผู้ใช้: ลองใส่ขนดู): `art/rabbit_pet/build_rabbit.py` เพิ่มตัวเลือก `-- <outdir> fur` → `art/rabbit_pet/v6_fur/` · ภาพลายขนต่อกันได้ `fur_color.png` + `fur_normal.png` (512², เส้นขนตามแนวลง), UV ทรงกลมทุกชิ้นขน (ทำซ้ำทุก ~0.32 stud), หูชมพูใส่ normal อย่างเดียว · รูปทรง/tris เท่า v5 (17k) · ภาพเทียบ `v6_fur/compare_v5_vs_fur.png` · สคริปต์ v5 เก็บที่ `v5/build_rabbit_v5.py` · ยังไม่อัปโหลด ยังไม่แตะ Studio
+- 2026-12-09 — กระต่ายน้อย ออกแบบใหม่ 3 แบบให้เลือก (ผู้ใช้: v5 ไม่น่ารัก → ทำ 3 แบบเทียบ): สคริปต์ใหม่ `art/rabbit_pet/build_rabbit_cute.py` → `art/rabbit_pet/cute/` (GLB แยกชิ้นต่อแบบ, `pivots.json`, `compare_front.png`, `compare_34.png`) · หลักชิบิ: หัวโตกลม ตัวเล็ก ตากลมต่ำมีประกาย 2 จุด ปาก ω เล็ก แก้มวงรี หูสั้นป่อง ขาวอมชมพู ท้องขาว · A ซาลาเปา (โบว์+กระดิ่งที่คอ) 13.4k tris · B หูพับ (โบว์ที่โคนหู, กระดิ่ง) 14.5k · C ผ้ากันเปื้อนชมพู+แครอท 12.1k · ยังไม่อัปโหลด ยังไม่แตะ Studio
+- 2026-12-09 — กระต่ายน้อย เลือกแบบ C ใส่เอี้ยม (ผู้ใช้: ขอแค่แบบ 3 ที่ใส่เอี้ยม): `art/rabbit_pet/build_rabbit_cute.py` (รัน `-- <out> C`) → `art/rabbit_pet/cute_C/` · เอี้ยมชมพู = เปลือกใหญ่กว่าตัว 4.5%: กางเกงรอบตัว + อกด้านหน้า, ขอบขาวบนอก, กระเป๋าชมพูเข้มมีแครอท, กระดุมเหลือง 2 เม็ด, สายข้ามไหล่ไปไขว้เป็นตัว X ด้านหลัง · ชิ้น `C_RabbitApron` แยก (PIVOT Apron) · 13.8k tris · ภาพ `cute_C/views.png` (หน้า/เฉียง/ข้าง/หลัง) · ยังไม่อัปโหลด ยังไม่แตะ Studio
+- 2026-12-09 — กระต่ายน้อยแบบ C เอี้ยม v2 (ผู้ใช้: ยังไม่เนียน มีแหว่ง ไม่เหมือนใส่จริง): `art/rabbit_pet/build_rabbit_cute.py` · เอี้ยมสร้างใหม่เป็นชิ้นผ้ามีความหนา 0.014 ขอบตรงตามเส้นพารามิเตอร์ (ไม่ตัดจุดจากทรงกลมแล้ว จึงไม่แหว่ง): กางเกงรอบตัว (เอว→ชายขา), แผ่นอกสอบขึ้นบน, ขอบขาวที่เอว ชายขา และรอบแผ่นอก, สายแบนกว้าง 0.055 ข้ามไหล่ไปไขว้ด้านหลัง, กระดุมเหลืองมีรู 2 รู, กระเป๋าชมพูเข้มมีแครอทโผล่ · 21.5k tris · แบบเก่าเก็บที่ `cute_C/build_rabbit_cute_C1.py` · ภาพ `cute_C/views.png` (มีภาพใกล้ `closeup.png`) · ยังไม่อัปโหลด ยังไม่แตะ Studio
+- 2026-12-09 — กระต่ายน้อย (PastelPinkRabbit) ใส่โมเดลใหม่แบบ C เอี้ยม ใน Studio (ยังไม่ publish): อัปโหลด `art/rabbit_pet/cute_C/C_Rabbit_all.glb` เป็น Model asset 138804185599778 (กลุ่ม 642396060) · `ServerStorage.PetTemplates.PastelPinkRabbit` สร้างใหม่: MeshPart 25 ชิ้น (Torso/Head/LeftArm/RightArm/LeftLeg/RightLeg/LeftEar/RightEar/Tail + Overalls เชื่อม WeldConstraint กับ Torso, ชิ้นสีอื่นเชื่อมกับชิ้นหลัก) SmoothPlastic สีตาม COLORS, สูง 2.55 เท่าเดิม หันหน้า +Z, Motor6D ชื่อเดิมทั้ง 9 ตัว (RootJoint/Neck/ไหล่/สะโพก/หู/หาง) ที่จุดหมุนจาก pivots.json · เอาเพชรหน้าผาก ออร่า แสง ประกายหาง ขนข้าง ออก · ใส่ประกายชมพูเบาๆ SparkleEmitter (Rate 4) · `PetDefinitions` DisplayName "กระต่ายสีชมพู" → "กระต่ายน้อย", ชื่ออังกฤษ "Pink Rabbit" → "Little Bunny" (backup `backups/PetDefinitions_before_littleRabbit_20261209.lua`) · ตัวเดิมเก็บไว้ที่ `ServerStorage._Park_PastelPinkRabbitV1_20261209` รอผู้ใช้ Save to File เป็น `backups/PastelPinkRabbit_before_v2_20261209.rbxm` แล้วลบ · มีตัวพรีวิว `workspace._RabbitPreview` ค้างอยู่ (Studio หลุดการเชื่อมต่อก่อนถ่ายภาพ ต้องลบ) · ยังไม่ได้ดูภาพใน Studio / ยังไม่ทดสอบ Play
+- 2026-12-09 — ทุกเบ็ดตกปลาได้ถึงระดับลับ (ผู้ใช้สั่ง): `ReplicatedStorage.FishingConfig` TierWeights เบ็ดซื้อด้วยเหรียญ ไม้ไผ่ 84/14/1.7/0.3 · แครอท 77/20/2.6/0.4 · แมวเหมียว 67.5/28/4/0.5 · ลูกกวาด 61.3/30/8/0.7 (ทั่วไป/หายาก/ตำนาน/ลับ) ดาวรุ้งเท่าเดิม 56/33/10/1 + คำอธิบายเบ็ด 4 คัน "ได้ปลาทุกระดับ รวมลับสุดยอด" · `ServerScriptService.FishingSystem` นากตกให้: ใช้ตารางนากเมื่อลับของเบ็ดเจ้าของ < ตารางนาก (เดิม = 0) เพื่อไม่ให้นากแย่ลง · backup `backups/FishingConfig_before_allRodsSecret_20261209.lua`, `backups/FishingSystem_before_allRodsSecret_20261209.lua` · Studio only, ยังไม่ publish, ยังไม่ทดสอบ Play
+- 2026-12-09 — ราคาเบ็ดเหรียญใหม่ (ผู้ใช้สั่ง): `ReplicatedStorage.FishingConfig` แครอท 8,000 → 100,000 · แมวเหมียว 30,000 → 200,000 · ลูกกวาด 120,000 → 300,000 (ไม้ไผ่ฟรี, ดาวรุ้ง 450,000 เท่าเดิม) · backup `backups/FishingConfig_before_rodPrices_20261209.lua` · Studio only, ยังไม่ publish
+- 2026-12-09 — กระต่ายน้อย: ชิ้นรายละเอียด 14 ชิ้นใน `ServerStorage.PetTemplates.PastelPinkRabbit` (ตา จมูก แก้ม กระดุม กระเป๋า แครอท ใบ ขอบ ฯลฯ ชื่อมี "_") ตั้ง RenderFidelity = Precise เพราะภาพแรกใน Studio มีก้อนเขียวที่พุง (น่าจะเป็น LOD ของ mesh เล็ก) · เช็กแล้วงานรอบก่อนยังอยู่ครบ (25 ชิ้น ชื่อใหม่ใน PetDefinitions) · ยังเช็กภาพไม่ได้เพราะ screen_capture ได้ภาพขาว (หน้าต่าง Studio ไม่อยู่หน้าจอ) · `workspace._RabbitPreview` ยังอยู่ไว้ถ่ายภาพ · Studio เท่านั้น ยังไม่ publish
+- 2026-12-09 — กระต่ายน้อย: ถ่ายภาพใน Studio หน้า+หลังแล้ว ดูถูกต้อง (เอี้ยม สายไขว้หลัง แครอท กระดุม หาง หันหน้าถูกทาง) · ก้อนเขียวที่พุงคือเครื่องหมาย Attachment (SparkleAttachment) ของ Studio เท่านั้น ผู้เล่นไม่เห็น ไม่ต้องแก้ · ลบ `workspace._RabbitPreview` แล้ว · ยังเหลือ `ServerStorage._Park_PastelPinkRabbitV1_20261209` รอ Save to File · ยังไม่ทดสอบ Play · Studio เท่านั้น ยังไม่ publish
+- 2026-12-09 — กระต่ายน้อย: ผู้ใช้ Save to File ตัวเดิมแล้ว (เซฟมาเป็นชื่อ PetDefinitions_…rbxm เลยเปลี่ยนชื่อเป็น `backups/PastelPinkRabbit_before_v2_20261209.rbxm`, ข้างในเป็นโมเดลกระต่ายเดิมมีเพชรหน้าผาก) · ลบ `ServerStorage._Park_PastelPinkRabbitV1_20261209` ออกจากเกมแล้ว · กู้คืน: คลิกขวา ServerStorage.PetTemplates → Insert from File แล้วเปลี่ยนชื่อเป็น PastelPinkRabbit · Studio เท่านั้น ยังไม่ทดสอบ Play ยังไม่ publish
+- 2026-12-09 — แปลงโชว์โมเดลพืชชั่วคราว `workspace._CropPreviewTmp` (ลอยที่ y≈500, z 3000–3260): พืช 14 ชนิดจาก `ServerStorage.CropTemplates` แถวละชนิด ระยะ 1–5 + ผลถือ พร้อมป้าย (ราคาเมล็ด/ขาย/เวลาโต) ไว้ให้ผู้ใช้ดูว่าจะเปลี่ยนโมเดลไหน · ไม่ได้แก้เทมเพลตจริง · ต้องลบโฟลเดอร์นี้ก่อน publish · Studio เท่านั้น
+- 2026-12-09 — ลบ `workspace._CropPreviewTmp` (แปลงโชว์พืช) ออกแล้ว ตามที่ผู้ใช้สั่ง · Studio เท่านั้น
+- 2026-12-09 — ปรับสมดุล EXP การเก็บพืช (ผู้ใช้เลือกแบบ A ตามราคา): เดิมทุกพืชได้ 10 EXP ต่อดาว (ข้าวโพด 15 เหรียญได้เท่าพริก 36 เหรียญ) · ตอนนี้ EXP ต่อดาว = 10 × ราคาเมล็ด ÷ 8 ปัดเศษ (`XP_PER_STAR_BY_CROP` ใน `ServerScriptService.PlantingSystem`): ข้าวสาลี 10, สตรอว์เบอร์รี่ 13, มันฝรั่ง 14, หัวหอม 15, แตงกวา 18, ข้าวโพด 19, สับปะรด 23, มะเขือยาว 24, แตงโม 25, แครอท 28, ฟักทอง 30, ทานตะวัน 38, เบอร์รี่แม่มด 40, พริก 45 (★5 พริก = 225) · คำนวณแล้วยังไม่ชนเพดานกันโกง XP (6,000 XP/ช่องปลูก/10 นาที) แม้ใช้ตัวเร่งโตสุด · คอมไพล์ผ่าน ยังไม่ทดสอบ Play · Studio เท่านั้น ยังไม่ publish · สำรองที่ `backups/PlantingSystem_before_cropXpByPrice_20261209.lua`
+- 2026-12-09 — โค้ดแจก `GHOST2026` = ผีน้อยนักปักหุ่น (ScarecrowGhost) บัญชีละ 1 ครั้ง ใช้ได้ถึงสิ้น 31/12/2026 เวลาไทย (`expiresUtc` = 2026-12-31 17:00 UTC): `ServerScriptService.RewardPromoCodes` เพิ่มรายการ + ช่อง `pet`/`petName`/`expiresUtc` · `ServerScriptService.SultanService` `redeemRewardPromoCode` เช็กวันหมดอายุ, เช็ก `PremiumPetPromoGrant` "check" ก่อนจดสิทธิ์ (โหลดไม่เสร็จ/เลเวลเต็ม = ไม่เสียสิทธิ์), ให้ผี (ยังไม่มี = Lv.1 · มีแล้ว = +1 เลเวล), ให้ไม่สำเร็จ = ลบสิทธิ์คืน · claims ใน RewardPromoCodeClaims_v1 คีย์ `GHOST2026_<userId>` · ทดสอบด้วยการให้ของจำลองใน Edit (สำเร็จ/แลกซ้ำ/เต็ม/กำลังโหลด/ให้ไม่สำเร็จ/หมดอายุ) ผ่าน ยังไม่ได้แลกจริงใน Play · backup `backups/SultanService_before_ghost2026_20261209.lua`, `backups/RewardPromoCodes_before_ghost2026_20261209.lua` · Studio เท่านั้น ยังไม่ publish
+- 2026-12-09 — ข้าวโพด: ฝักใหม่ทุกระยะที่มีฝัก + ผลถือ (ผู้ใช้สั่ง "ทำตามแผนเลย") · Studio เท่านั้น ยังไม่ publish ยังไม่ทดสอบ Play
+  - สคริปต์ Blender `art/corn_ears/build_corn_ears.py` → `art/corn_ears/out/CornEars.glb` (Ear3 646 / Ear4 822 / Ear5 1,178 / Held 930 tris) · อัปโหลด 1 ครั้ง กลุ่ม 642396060 = Model asset 103204727564200 (Approved)
+  - `ServerStorage.CropTemplates.Corn`: Stage3 ลบ husk_green/silk_pale ใส่ `ear_A` (ฝักอ่อนเขียว ไหมครีม ใหญ่ขึ้น) · Stage4 ลบ husk_green/silk_pale ใส่ `ear_A`/`ear_B` (ฝักเขียว ไหมชมพู) · Stage5 ลบ husk_dry/kernel_gold/silk_dry ใส่ `ear_A`/`ear_B` (เมล็ดทอง เปลือกแห้งแง้ม ไหมน้ำตาล) + `tassel_dry` (สำเนา tassel_tan ของ Stage4 เพราะ husk_dry เดิมรวมช่อดอกยอดไว้ด้วย) · ชิ้นใหม่ตั้งชื่อ `Ear<n>_<สี>` สีตั้งด้วย Color (SmoothPlastic) คัดลอก property + attribute LodDetail จากชิ้นเดิม มี attribute SourceAsset
+  - `HeldFruit`: เปลี่ยนจาก Fruit ชิ้นเดียวเป็นฝักแบบเดียวกับระยะ 5 (ผู้ใช้ขอให้เหมือนที่ปลูก) 6 ชิ้น `Held_*` สูง 0.32 (×7 ในมือ ≈ 2.2 stud) PrimaryPart = Held_Gold · ไม่ได้แก้สคริปต์ (ItemFactory HELD_SCALE Corn = 7 เท่าเดิม) · ซองเมล็ด/พรีวิวไอเท็มสร้างจาก HeldFruit ตอนเซิร์ฟเวอร์เริ่ม
+  - ตัวเดิมพักไว้ที่ `ServerStorage._Park_CornV1_20261209` รอผู้ใช้ Save to File เป็น `backups/Corn_before_ears_v2_20261209.rbxm` แล้วลบ · ลบของทดสอบ `workspace._CornLookTmp` และ `ServerStorage._CornEarsImport` แล้ว
+- 2026-12-09 — ข้าวโพด ผลถือ v2 (ผู้ใช้: เดิมดูเหลี่ยม ไม่สมจริง): `ServerStorage.CropTemplates.Corn.HeldFruit` เปลี่ยนเป็นฝักเมล็ดกลมนูน (16 แถวรอบฝัก × 22 เมล็ด, ร่องระหว่างเมล็ด, ปลายมน, ใบเปลือกแห้งกว้าง 5 ใบ, ไหมน้ำตาล) 6 ชิ้น `Held_*` RenderFidelity Precise, สูง 0.34 (×7 ในมือ ≈ 2.4 stud) · สคริปต์ `art/corn_ears/build_corn_ears.py` ส่วน HeldV2 → `out/CornHeldV2.glb` (7,958 tris) · อัปโหลดกลุ่ม 642396060 = Model asset 100742660375949 (Approved) · ฝักบนต้นระยะ 5 ยังเป็นแบบเดิม (เหลี่ยม) · ลบของทดสอบแล้ว · Studio เท่านั้น ยังไม่ publish ยังไม่ทดสอบ Play
+- 2026-12-09 — ข้าวโพด ระยะ 5 ฝักเมล็ดกลมแบบเดียวกับผลถือ v2 (ผู้ใช้: "ทำระยะ 5 ด้วย"): `ServerStorage.CropTemplates.Corn.Stage5.corn_mature` ลบ `ear_A`/`ear_B` เดิม (ฝักเหลี่ยม) ใส่ใหม่ที่ตำแหน่งเดิม scale 1.15 · ฝักละ 3,714 tris (12 แถวรอบฝัก × 14 เมล็ด, ใบเปลือกแห้ง 4 ใบ) คัดลอก property + LodDetail · สคริปต์ `art/corn_ears/build_corn_ears.py` ส่วน Ear5V2 → `out/CornEar5V2.glb` · อัปโหลดกลุ่ม 642396060 = Model asset 76779102760757 (Approved) · ลบของทดสอบแล้ว · Studio เท่านั้น ยังไม่ publish ยังไม่ทดสอบ Play
+- 2026-12-09 — ข้าวโพด: ผู้ใช้ Save to File ตัวเดิมแล้ว `backups/Corn_before_ears_v2_20261209.rbxm` (มีโฟลเดอร์ `_Park_CornV1_20261209` > Corn ฝักเดิม) · ลบ `ServerStorage._Park_CornV1_20261209` ออกจากเกมแล้ว · กู้คืน: คลิกขวา ServerStorage → Insert from File แล้วย้าย Corn ไปแทน `CropTemplates.Corn` · Studio เท่านั้น
+- 2026-12-09 — ป้ายรวมโค้ดข้างนากไปรษณีย์ (ผู้ใช้: "บอร์ดรวมโค้ด ผู้เล่นเห็นแค่โค้ดที่ยังไม่ได้ใช้" → เลือก "ป้ายข้างนากไปรษณีย์"): ป้ายไม้ใหม่ `workspace.RedeemCodeBoard` (ห่างจาก `RedeemCodeNPC` ประมาณ 7.5 studs ทางขวา หันทางเดียวกับนาก, Atomic streaming, หัวป้าย "📮 โค้ดแจกของ") · `StarterPlayerScripts.CodeBoardClient` ใหม่: SurfaceGui ใน PlayerGui ผูกกับ `Screen` แสดงโค้ด + รางวัล + วันหมดอายุ + ปุ่ม "ใช้โค้ด" (แลกผ่าน `redeemCode` เดิม) โหลดใหม่หลังแลก / หลังปิดหน้าต่างพิมพ์โค้ด / ทุก 3 นาที · `ServerScriptService.SultanService` เพิ่ม action `codeBoard` (`getCodeBoard`): ส่งเฉพาะโค้ดที่มี `board = "..."` และผู้เล่นคนนี้ยังไม่ได้ใช้ (อ่าน `PromoCodeAccountClaims_v1` / `TicketPromoCodeClaims_v1` / `RewardPromoCodeClaims_v1` ครั้งเดียวต่อโค้ดต่อคน) ไม่หมดอายุ (โค้ดเงินในนับจาก `PromoCodeActivation_v1`; ใน Studio ซ่อนโค้ดเงิน) ขอได้ทุก 2 วิ; `redeemCode` สำเร็จ/"ใช้ไปแล้ว" = เอาออกจากป้ายทันที · เพิ่ม `board`/`boardOrder` ใน `PromoCodes` (WELCOMEBETA), `TicketPromoCodes` (NEWFARMER), `RewardPromoCodes` (GHOST2026, MANGO555) — โค้ดใช้ครั้งเดียวทั่วเกม (BF-/PT-/MG- ฯลฯ) ไม่ขึ้นป้าย · ทดสอบใน Studio Play: ป้ายแสดง GHOST2026 / MANGO555 / NEWFARMER ถูก ดูหน้าตาแล้ว; ไม่ได้กดปุ่มใช้โค้ด (Studio ให้ของเข้าบัญชีจริง) จึงยังไม่ได้ทดสอบว่าโค้ดหายหลังใช้ · Studio เท่านั้น ยังไม่ publish · สำรองที่ `backups/SultanService_before_codeBoard_20261209.lua`, `backups/PromoCodes_before_codeBoard_20261209.lua`, `backups/TicketPromoCodes_before_codeBoard_20261209.lua`, `backups/RewardPromoCodes_before_codeBoard_20261209.lua` (กู้คืนป้าย: ลบ `workspace.RedeemCodeBoard` + `StarterPlayerScripts.CodeBoardClient`)
+- 2026-12-09 — ป้ายรวมโค้ด: กด "ใช้โค้ด" แล้วสำเร็จ = ขึ้นข้อความด้านบนจอบอกของที่ได้ (ผู้ใช้เลือกแบบ A ด้านบน) ใช้ข้อความจากเซิร์ฟเวอร์ (มีเฉพาะของที่ให้จริง) ค้าง 5 วิ · `StarterPlayerScripts.HarvestNotifyGui` เพิ่ม BindableEvent `ShowMessage` (Fire(text, วินาที)) + `showSoftMessage(text, hold)` (ค่าเดิม 2.2 วิ) · `StarterPlayerScripts.CodeBoardClient` สำเร็จ = Fire ShowMessage (ไม่สำเร็จยังเป็นบรรทัดแดงบนป้าย) · ทดสอบใน Studio Play ด้วยข้อความตัวอย่าง ขึ้นด้านบนจอถูก; ไม่ได้กดใช้โค้ดจริง · Studio เท่านั้น ยังไม่ publish · สำรองที่ `backups/HarvestNotifyGui_before_showMessage_20261209.lua`, `backups/CodeBoardClient_before_topNotify_20261209.lua`
