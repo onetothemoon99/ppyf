@@ -3,3 +3,4 @@ music/
 
 # Promo code lists (kept out of the repo; values also live in the Studio modules)
 ROD_PROMO_CODES_*.md
+migration_data/

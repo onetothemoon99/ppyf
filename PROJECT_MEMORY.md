@@ -4,6 +4,7 @@ Notes about this Roblox game so another machine does not have to re-read the cod
 
 ## Index
 
+- [Migration to 10781483581](MIGRATION_10781483581.md) — 2026-12-06 appeal failed; plan + every pass/product/badge/DataStore to redo in the new universe
 - [multi_edit first-match gotcha](roblox-multiedit-gotcha.md) — anchor edits on unique text; short call anchors hit function definitions
 - [Terrace zone](terrace-zone.md) — FarmPlot22 rice terraces over the whole east hill + stream: generation method, multi-Soil code, terrain backups
 - [Sea and beach](sea-and-beach.md) — sea fill + beach/palms around farm island (2026-09-26), undo data, remaining polish list
@@ -172,7 +173,7 @@ Built 2026-10-14 at the user's request (restart every day 01:00 / 09:00 / 17:00 
 - Transit place script lives in the repo at `transit/RestartTransit.server.lua` (waits 6 s, sends back in groups, 3 tries, then Kick). The user chose a separate Place (option A) so no game systems/DataStore loads run in transit.
 - Fishing resume and position need nothing new: AfkRejoin saves FishingResume_v1 on pre-save/leave, LastPosition saves on leave; AfkRejoin.sameServerOk already avoids the same server while RestartEndsAt is set.
 
-**Paused by the user 2026-10-14** ("ยังไม่ต้องทำ") before creating the transit place; they restart by hand (`/restart 5` + Shut Down). The scripts stay in the place and are inert while TransitPlaceId = 0. The user once sent the MAIN PlaceId (75556752635760) thinking it was the transit id — the transit must be a different Place.
+**Paused by the user 2026-10-14** ("ยังไม่ต้องทำ") before creating the transit place; they restart by hand (`/restart 5` + Shut Down). The scripts stay in the place and are inert while TransitPlaceId = 0. The user once sent the MAIN PlaceId (75556752635760) thinking it was the transit id — the transit must be a different Place. Since 2026-12-06 the main place is 102328261836626 (universe 10781483581).
 
 **Status 2026-10-14:** Studio-tested countdown only. NOT tested: real teleport, transit place (not created yet), multiple servers. Next: user creates the Place, I/they put the script in, publish transit, set TransitPlaceId, publish main, live test `/autorestart now 1` at a quiet time.
 
@@ -1780,7 +1781,7 @@ Leaderboard without playtime (2026-10-03, user: "ปรับตารางอ�
 
 ## pet-gacha-plan
 
-Pet gacha machine for the Roblox farm game (placeId 75556752635760). Planned 2026-09-22/23, built step by step from 2026-09-24 (see Progress).
+Pet gacha machine for the Roblox farm game (placeId 102328261836626 since 2026-12-06; was 75556752635760, locked). Planned 2026-09-22/23, built step by step from 2026-09-24 (see Progress).
 
 Decisions the user made:
 - Existing players keep every pet they already used (only a few testers) + everyone gets the rabbit (PastelPinkRabbit) as starter.
@@ -2036,6 +2037,8 @@ WELCOMEBETA = 400,000 coins, once per account, 30 days. Added and published 2026
 
 - `RewardPromoCodes` (added 2026-11-16): bundle codes, **once per account, no expiry**. Today it holds `MANGO555` = 10 ตะกร้อจอมโจร + 200,000 coins. Fields are `{ coins, banditPickers }`, handled by `redeemRewardPromoCode` in SultanService. Claims are in RewardPromoCodeClaims_v1 under `<CODE>_<userId>`; Studio uses a `studio_` prefix but grants to the real account. Not redeem-tested; needs Publish.
 
+- 2026-12-09: `RewardPromoCodes` now also supports `pet` (premium pet via PremiumPetPromoGrant, check before claim, claim removed if grant fails) and `expiresUtc`. `GHOST2026` = ผีน้อยนักปักหุ่น, once per account, until end of 31 Dec 2026 Thai time. Stub-tested in Edit only; needs Publish.
+
 - `WitchMaxPromoCodes` (added 2026-10-15, `MMG-XXXXXX`, 5 codes, single-use game-wide): แม่มดน้อย straight to **Lv.15** (new → Lv.15, owned → set to 15, already 15 = not burned). Same `redeemWitchPromoCode` with params (claims store WitchMaxPromoCodeClaims_v1, action `grantMax` on PremiumPetPromoGrant → `PetOwnership.GrantPremium(..., setLevel)`). Compiles; not redeem-tested; needs Publish.
 
 
@@ -2228,7 +2231,7 @@ How to investigate "server หลุด / error 279" without Dashboard access:
 - DataStore `DisconnectLogs_v1` (key `u<userId>`, last 12 sessions, written by ServerScriptService.DisconnectLogger) is readable from Studio edit mode. Each entry has jobId, joinedAt/leftAt (ms), status, pingMs, AFK-rejoin flags. Studio sessions have jobId "".
   - A server where many players are still `status = "active"` (no leave record) died without running PlayerRemoving = crash/hang, not players leaving.
   - Scanning all keys (~300) takes ~100 s: run it in `task.spawn`, keep results in `shared`, and poll with short execute_luau calls (one long call times out).
-- Public, no login: `https://games.roblox.com/v1/games/75556752635760/servers/Public?limit=100` (live servers: JobId, players, fps, ping) and `https://games.roblox.com/v1/games?universeIds=10765716288` (`updated` = last publish/save time, playing).
+- Public, no login: `https://games.roblox.com/v1/games/102328261836626/servers/Public?limit=100` (live servers: JobId, players, fps, ping) and `https://games.roblox.com/v1/games?universeIds=10781483581` (`updated` = last publish/save time, playing). (IDs changed 2026-12-06 after the move; old place 75556752635760 / universe 10765716288 is locked.)
 - MemoryStore (`LivePublicServers_v1`) in Studio is isolated from live: useless for this.
 - Creator Dashboard needs the user's login; the built-in browser is not logged in. Its Performance page shows NO graphs for this game yet ("stats appear when the experience grows"), so there is no memory history there. Error Report (under การติดตาม) works but showed no crash-causing server error.
 - `ServerScriptService.ServerHealthLogger` (built 2026-10-13, needs Publish, untested live): every 5 min writes memory / Lua heap / instance count / server FPS / per-tag memory to DataStore `ServerHealth_v1`, key `s_<JobId>` ({startedAt, placeVersion, recent[60], hourly[72]}). After the next crash, read the dead server's key to see whether memory climbed.
