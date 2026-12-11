@@ -31,7 +31,7 @@ for m in pat.finditer(data):
             continue
     name = path.split(".")[-1]
     out = os.path.join(root, "backups", f"{name}_before_{tag}_{day}.lua")
-    header = (f"-- BACKUP {day}: game.{path} before '{tag}' (move to universe 10781483581).\n"
+    header = (f"-- BACKUP {day}: game.{path} before '{tag}' (place 102328261836626 / universe 10781483581).\n"
               f"-- Restore: paste everything below the \"==== SOURCE ====\" line into that script's Source.\n"
               f"-- ==== SOURCE ====\n").encode()
     with open(out, "wb") as f:

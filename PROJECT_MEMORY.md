@@ -3194,3 +3194,8 @@ Backups: `ServerStorage._IslandV5_Parked` (v4 pieces replaced in v5: SeaMask_v4,
 Fence gaps for bridges/paths: set attr `Openings` = "angle:width;..." on the Fence (do NOT delete fence parts by hand — a rebuild brings them back). FarmPlot5 has "-18.7:20" for the stream bridge.
 
 Warp fail log (2026-12-02): WarpService now notifies on every failed/cancelled warp, re-checks arrival 0.5 s after PivotTo (re-pivots once), and counts outcomes in DataStore `WarpFailLog_v1` (key = UTC date `YYYY-MM-DD`, Studio `studio:` prefix; reasons ok / snapback_fixed / snapback_failed / no_character / busy_loading / cancel_dead / cancel_carried / cancel_gacha / cancel_left; flushed every 5 min + BindToClose). Read it from Studio Edit to see why players report "warp doesn't go". Studio only until published.
+## return-notifications (2026-12-11, Studio only, switch OFF)
+- Roblox Experience Notifications for 3 chicken events: eggFull / hatch / dirtFull. Plan + status: `NOTIFY_PLAN.md`.
+- `ReplicatedStorage.NotifyConfig` (Enabled, Messages Ids empty), `ServerScriptService.Notify.NotifyCore` + `NotifyService`, `StarterPlayerScripts.NotifyOptInClient`, package `ServerScriptService.OpenCloud` (Roblox, 16584168800).
+- Leave → forecast on a deep copy of ChickenData (Settle in 10 min steps) → MemoryStore SortedMap `NotifyQueue_v1` (key UserId, sortKey = send time). Every server polls, claims inside UpdateAsync, sends. Join clears (again after 45 s for AFK rejoin).
+- Gotchas: Roblox sends only to opted-in 13+, 1/day/game, game needs 100 visits + no moderation. Basket cap 500 at level 1 → food usually runs out first, so eggFull is rare for small farms. Edit-mode require caches modules: test with a clone whose require points at a cloned config.

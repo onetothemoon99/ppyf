@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+	<defs>
+		<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#eafdff"/><stop offset=".3" stop-color="#6fd6f7"/>
+			<stop offset=".55" stop-color="#eafdff"/><stop offset=".8" stop-color="#6fd6f7"/>
+			<stop offset="1" stop-color="#2377bd"/>
+		</linearGradient>
+		<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdcff"/><stop offset="1" stop-color="#e6fbff"/></linearGradient>
+		<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3f5"/><stop offset="1" stop-color="#1f8fd6"/></linearGradient>
+		<linearGradient id="barn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb37a"/><stop offset="1" stop-color="#e8704a"/></linearGradient>
+		<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffc62e"/><stop offset="1" stop-color="#e0940f"/></linearGradient>
+		<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5cf0"/><stop offset="1" stop-color="#c77dff"/></linearGradient>
+		<linearGradient id="mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fc8b8"/><stop offset="1" stop-color="#a6f0d8"/></linearGradient>
+		<linearGradient id="up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6f56a"/><stop offset="1" stop-color="#3fbf5a"/></linearGradient>
+		<linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9ec6c"/><stop offset="1" stop-color="#55bf4a"/></linearGradient>
+		<linearGradient id="orchard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f7b0"/><stop offset="1" stop-color="#7fd06a"/></linearGradient>
+		<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2660"/><stop offset="1" stop-color="#4a5bb0"/></linearGradient>
+		<linearGradient id="mango" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".6" stop-color="#ffc62e"/><stop offset="1" stop-color="#f08a1c"/></linearGradient>
+		<linearGradient id="rainbow" x1="0" y1="0" x2="0" y2="1"><stop offset="0.000" stop-color="#ff5a6e"/><stop offset="0.167" stop-color="#ffb02e"/><stop offset="0.333" stop-color="#ffe94f"/><stop offset="0.500" stop-color="#6fd05a"/><stop offset="0.667" stop-color="#4db8ff"/><stop offset="0.833" stop-color="#a05cff"/><stop offset="1.000" stop-color="#ff7ad9"/></linearGradient>
+		<clipPath id="disc"><circle cx="256" cy="256" r="206"/></clipPath>
+		<clipPath id="globe"><circle cx="256" cy="240" r="105"/></clipPath>
+		<filter id="sticker" x="-20%" y="-20%" width="140%" height="140%">
+			<feMorphology in="SourceAlpha" operator="dilate" radius="7" result="fat"/>
+			<feFlood flood-color="#ffffff"/><feComposite in2="fat" operator="in" result="edge"/>
+			<feOffset in="fat" dy="7" result="low"/><feFlood flood-color="#00000055"/><feComposite in2="low" operator="in" result="shadow"/>
+			<feMerge><feMergeNode in="shadow"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+		</filter>
+	</defs>
+	<rect width="512" height="512" fill="#6fd6f7"/>
+	<circle cx="256" cy="256" r="256" fill="url(#rim)"/>
+	<circle cx="437.4" cy="111.4" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="465.0" cy="155.3" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="482.2" cy="204.4" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="488.0" cy="256.0" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="482.2" cy="307.6" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="465.0" cy="356.7" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="47.0" cy="356.7" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="29.8" cy="307.6" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="24.0" cy="256.0" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="29.8" cy="204.4" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="47.0" cy="155.3" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/><circle cx="74.6" cy="111.4" r="7" fill="#ffffffaa" stroke="#00000033" stroke-width="2"/>
+	<circle cx="256" cy="256" r="212" fill="#2377bd" stroke="#3b2a20" stroke-width="6"/>
+	<circle cx="256" cy="256" r="206" fill="url(#sky)"/>
+			<g clip-path="url(#disc)">
+				<ellipse cx="170" cy="150" rx="46" ry="20" fill="#fff" opacity=".85"/>
+				<ellipse cx="350" cy="118" rx="36" ry="16" fill="#fff" opacity=".85"/>
+				<path d="M40,320 Q170,250 280,306 T480,290 V480 H40Z" fill="#a8e36f"/>
+				<path d="M40,360 Q200,300 480,350 V480 H40Z" fill="#7fce55"/>
+			</g>
+	<circle cx="256" cy="256" r="206" fill="none" stroke="#ffffff66" stroke-width="5"/>
+	
+	<g filter="url(#sticker)">
+		<path d="M168,128 H262 V238 H168Z" fill="#ff5a5a" stroke="#3b2a20" stroke-width="10" stroke-linejoin="round"/>
+		<rect x="186" y="146" width="58" height="62" rx="8" fill="#bfefff" stroke="#3b2a20" stroke-width="7"/>
+		<path d="M196,160 L214,150" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+		<path d="M150,236 H396 Q404,236 404,246 V300 H150Z" fill="#ff5a5a" stroke="#3b2a20" stroke-width="10" stroke-linejoin="round"/>
+		<path d="M262,250 H392" stroke="#ffffff88" stroke-width="9" stroke-linecap="round"/>
+		<path d="M290,268 h70 M290,284 h70" stroke="#c42f2f" stroke-width="6" stroke-linecap="round"/>
+		<path d="M360,236 V176" fill="none" stroke="#3b2a20" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M360,236 V176" fill="none" stroke="#8a95a8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+		<circle cx="190" cy="294" r="62" fill="#3b3b48" stroke="#3b2a20" stroke-width="10"/>
+		<circle cx="190" cy="294" r="28" fill="#ffd21f" stroke="#3b2a20" stroke-width="7"/>
+		<circle cx="356" cy="314" r="38" fill="#3b3b48" stroke="#3b2a20" stroke-width="10"/>
+		<circle cx="356" cy="314" r="16" fill="#ffd21f" stroke="#3b2a20" stroke-width="6"/></g>
+	<path d="M112,122 Q114.52,137.48 130,140 Q114.52,142.52 112,158 Q109.48,142.52 94,140 Q109.48,137.48 112,122Z" fill="#fff"/><path d="M400,114 Q402.24,127.76 416,130 Q402.24,132.24 400,146 Q397.76,132.24 384,130 Q397.76,127.76 400,114Z" fill="#fff"/>
+	<polygon points="156.6,23.5 163.3,38.2 179.4,40.1 167.5,51.1 170.7,66.9 156.6,59.0 142.4,66.9 145.6,51.1 133.7,40.1 149.8,38.2" fill="#fff3a0" stroke="#3b2a20" stroke-width="4" stroke-linejoin="round"/><polygon points="221.9,3.5 228.6,18.2 244.7,20.1 232.8,31.1 236.0,47.0 221.9,39.1 207.7,47.0 210.9,31.1 199.0,20.1 215.1,18.2" fill="#fff3a0" stroke="#3b2a20" stroke-width="4" stroke-linejoin="round"/><polygon points="290.1,3.5 296.9,18.2 313.0,20.1 301.1,31.1 304.3,47.0 290.1,39.1 276.0,47.0 279.2,31.1 267.3,20.1 283.4,18.2" fill="#fff3a0" stroke="#3b2a20" stroke-width="4" stroke-linejoin="round"/><polygon points="355.4,23.5 362.2,38.2 378.3,40.1 366.4,51.1 369.6,66.9 355.4,59.0 341.3,66.9 344.5,51.1 332.6,40.1 348.7,38.2" fill="#fff3a0" stroke="#3b2a20" stroke-width="4" stroke-linejoin="round"/>
+	<g>
+		<path d="M150,384 L84,384 L104,412 L84,440 L150,440Z" fill="#2377bd" stroke="#3b2a20" stroke-width="8" stroke-linejoin="round"/>
+		<path d="M362,384 L428,384 L408,412 L428,440 L362,440Z" fill="#2377bd" stroke="#3b2a20" stroke-width="8" stroke-linejoin="round"/>
+		<rect x="122" y="372" width="268" height="76" rx="20" fill="#2a93d6" stroke="#3b2a20" stroke-width="8"/>
+		<rect x="134" y="381" width="244" height="16" rx="8" fill="#ffffff44"/>
+		<text x="256" y="434" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',sans-serif" font-size="50" font-weight="900"
+			fill="#fff" stroke="#3b2a20" stroke-width="11" stroke-linejoin="round" paint-order="stroke">100,000</text>
+	</g>
+</svg>
