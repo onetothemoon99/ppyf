@@ -143,7 +143,7 @@ def bleaf(base, d, L, normal, mat="Leaf", droop=0.18):
         rp = [Vector(p) + nv * off * s for p in pts[1:-1]]
         tube("LeafDark", rp, [W * 0.08] * (len(rp) - 1) + [0.002], seg=4)
 
-LEAF_K = 1.4                                # leaves bigger, like the drawing
+LEAF_K = 1.4 * 0.7                          # leaves bigger than first draft, then 2026-12-11 user: 30% smaller
 def spray(base, out_dir, leaves, twig=0.12, mat_cycle=("Leaf", "LeafDark", "Leaf")):
     """Little twig from a joint, then a fan of bamboo leaves. leaves = [(angle_deg about the twig, up, length)]."""
     q0 = Vector(base)
@@ -261,54 +261,62 @@ for s in (1, -1):
     for dz in (0.03, -0.005, -0.04):                                                                 # legs
         tube("Black", [lbv(0.0, s * 0.05, dz), lbv(0.025, s * 0.075, dz - 0.01)], 0.004 * LS_, seg=4)
 
-# --- reel: polished hollow-bamboo spool, big like the drawing; its axis is turned 40° so the viewer sees the open cane end
-#     AND the brown line wound round it. Wooden crank on the show-side face, knob down-right.
-REEL = Vector((0.0, -0.42, 0.95))
-SR = 0.27          # spool rim radius
-SW = 0.3           # spool width between the rims
-A = Vector((math.cos(math.radians(40)), math.sin(math.radians(40)), 0)).normalized()   # axis; the face is at -A (toward -X / -Y)
+# --- reel (2026-12-11 fix: was turned 40° and looked crooked in hand). Now like a real fly reel: hangs straight under the
+#     pole just above the upper twine band, spool axis = side-to-side (X), face + crank toward the show side (-X).
+#     Frame: big back plate + a bamboo reel seat wrapped on the pole, a short post from the seat to the frame top.
+REEL_Z = 0.66
+SR = 0.23          # spool rim radius
+SW = 0.24          # spool width between the rims
+REEL = Vector((0.0, -(PR(REEL_Z) + 0.035 + SR), REEL_Z))
+A = Vector((1, 0, 0))                 # axis; the face is at -A (show side)
 U = Vector((0, 0, 1))
-V = A.cross(U).normalized()
+V = Vector((0, 1, 0))
 def disc(mat, r, depth, c, seg=28):
     tube(mat, [c - A * depth / 2, c + A * depth / 2], r, seg=seg)
 def ring(mat, c, r, thick, seg=28):
     loop(mat, c, U, V, r, thick, seg=seg)
-# bracket: two wooden arms from the pole to the back of the spool
-for dz in (-0.08, 0.08):
-    tube("SpoolDark", [Vector((0.0, -PR(REEL.z) * 0.6, REEL.z + dz)), Vector((0.06, -0.22, REEL.z + dz * 0.7)), REEL + A * (SW / 2 + 0.06) + Vector((0, 0, dz * 0.4))],
-         0.028, seg=8)
-disc("SpoolDark", 0.055, SW + 0.16, REEL, seg=12)                                    # axle
-disc("LineBrown", SR * 0.8, SW - 0.04, REEL, seg=26)                                   # wound line body
-for k in range(10):
-    t = -0.5 + k / 9
-    ring("LineBrown", REEL + A * (t * (SW - 0.06)), SR * 0.8 + 0.005 * (k % 2), 0.013, seg=26)
-for s in (1, -1):                                                                       # two bamboo rims (hollow cane slices)
+# reel seat: a short bamboo sleeve on the underside of the pole, tied with twine at both ends
+SEAT0, SEAT1 = REEL_Z - 0.2, REEL_Z + 0.2
+tube("Spool", [Vector((0, -PR(SEAT0) * 0.55, SEAT0)), Vector((0, -PR(REEL_Z) * 0.55, REEL_Z)), Vector((0, -PR(SEAT1) * 0.55, SEAT1))],
+     [PR(SEAT0) * 0.75, PR(REEL_Z) * 0.8, PR(SEAT1) * 0.75], seg=12)
+for z in (SEAT0 + 0.03, SEAT1 - 0.03):
+    wrap(z - 0.03, z + 0.03, 2.0, 0.016, mat="JuteDark")
+# post from the seat down to the top of the reel frame (at the back plate side, so it never crosses the line)
+TOPZ = REEL + U * 0.0 + V * SR          # top of the rim (toward the pole)
+tube("SpoolDark", [Vector((SW / 2 + 0.02, -PR(REEL_Z) * 0.9, REEL_Z)), REEL + A * (SW / 2 + 0.02) + V * (SR - 0.01)], [0.035, 0.03], seg=8)
+disc("SpoolDark", 0.05, SW + 0.12, REEL, seg=12)                                    # axle
+disc("LineBrown", SR * 0.8, SW - 0.04, REEL, seg=26)                                 # wound line body
+for k in range(8):
+    t = -0.5 + k / 7
+    ring("LineBrown", REEL + A * (t * (SW - 0.06)), SR * 0.8 + 0.005 * (k % 2), 0.012, seg=26)
+for s in (1, -1):                                                                     # two bamboo rims (hollow cane slices)
     c = REEL + A * (s * (SW / 2 + 0.02))
-    disc("Spool", SR, 0.06, c)
-    ring("BambooEnd", c + A * (s * 0.032), SR - 0.008, 0.012)
-    ring("SpoolDark", c, SR + 0.004, 0.01)
+    disc("Spool", SR, 0.05, c)
+    ring("BambooEnd", c + A * (s * 0.027), SR - 0.008, 0.011)
+    ring("SpoolDark", c, SR + 0.004, 0.009)
+disc("SpoolDark", SR * 0.92, 0.02, REEL + A * (SW / 2 + 0.055))                       # back frame plate
 # hollow look on the face: dark inside of the cane, pale cane wall, wooden hub
-FACE = REEL - A * (SW / 2 + 0.053)
+FACE = REEL - A * (SW / 2 + 0.046)
 disc("SpoolDark", SR * 0.66, 0.008, FACE, seg=26)
-ring("Spool", FACE - A * 0.005, SR * 0.66, 0.016, seg=26)
+ring("Spool", FACE - A * 0.005, SR * 0.66, 0.014, seg=26)
 disc("Wood", SR * 0.3, 0.016, FACE - A * 0.006, seg=18)
-osph("SpoolDark", FACE - A * 0.02, U, V, -A, (0.045, 0.045, 0.025), seg=12, rings=8)
+osph("SpoolDark", FACE - A * 0.02, U, V, -A, (0.04, 0.04, 0.022), seg=12, rings=8)
 for k in range(6):
     a = 2 * math.pi * k / 6 + 0.3
     d = U * math.cos(a) + V * math.sin(a)
-    tube("SpoolDark", [FACE - A * 0.008 + d * SR * 0.34, FACE - A * 0.008 + d * SR * 0.62], 0.009, seg=4)
-for a in (2.2, 2.6):                                                                       # polished highlights on the rim
+    tube("SpoolDark", [FACE - A * 0.008 + d * SR * 0.36, FACE - A * 0.008 + d * SR * 0.6], 0.008, seg=4)
+for a in (2.2, 2.6):                                                                   # polished highlights on the rim
     d = U * math.cos(a) + V * math.sin(a)
-    tube("White", [FACE + A * 0.03 - A * 0.002 + d * (SR - 0.03) + U * 0.0, FACE + A * 0.03 + d * (SR - 0.03) + (U * -math.sin(a) + V * math.cos(a)) * 0.07], 0.006, seg=4)
-# crank: wooden arm from the hub out to the lower right, round wooden knob
-H0 = FACE - A * 0.035
-H1 = H0 + Vector((0, 0, -0.17)) + V * 0.14 * (1 if V.y < 0 else -1)
-tube("Wood", [H0, (H0 + H1) / 2 - A * 0.01, H1], [0.03, 0.026, 0.026], seg=8)
-disc("Wood", 0.03, 0.05, H1 - A * 0.02, seg=10)
-KN = H1 - A * 0.1
-tube("SpoolDark", [H1 - A * 0.04, KN], [0.03, 0.034], seg=10)
-osph("Wood", KN - A * 0.015, U, V, -A, (0.048, 0.048, 0.036), seg=12, rings=8)
-LINE_TOP = REEL + U * (SR * 0.8)
+    tube("White", [FACE + A * 0.025 + d * (SR - 0.025), FACE + A * 0.025 + d * (SR - 0.025) + (U * -math.sin(a) + V * math.cos(a)) * 0.06], 0.005, seg=4)
+# crank: wooden arm from the hub out and down (away from the pole), round wooden knob pointing to the show side
+H0 = FACE - A * 0.03
+H1 = H0 - V * 0.14 - U * 0.05
+tube("Wood", [H0, (H0 + H1) / 2 - A * 0.008, H1], [0.026, 0.022, 0.022], seg=8)
+disc("Wood", 0.026, 0.04, H1 - A * 0.018, seg=10)
+KN = H1 - A * 0.085
+tube("SpoolDark", [H1 - A * 0.035, KN], [0.026, 0.03], seg=10)
+osph("Wood", KN - A * 0.012, U, V, -A, (0.042, 0.042, 0.032), seg=12, rings=8)
+LINE_TOP = REEL + V * (SR * 0.8)
 
 # --- silver ring guides on the underside (-Y): stalk + ring
 GUIDES = [2.72, 3.95]
@@ -333,7 +341,7 @@ spray(Vector((0, 0.06, 2.95)), Vector((-0.2, 1, 0.15)), [(-35, 0.3, 0.58), (0, 0
 spray(Vector((0, 0.05, 1.42)), Vector((-0.3, 1, -0.1)), [(-20, 0.1, 0.36), (25, -0.2, 0.32)], twig=0.07)                    # tiny pair above the reel
 
 # ------------------------------------------------------------------ rod bend: a gentle bow toward -Y, more near the tip
-BEND_Z0, BEND_MAX, BEND_P = 2.0, math.radians(14), 1.7
+BEND_Z0, BEND_MAX, BEND_P = 2.0, math.radians(5), 1.7          # 2026-12-11 user: 14° → 5° (looked crooked in hand)
 BEND_S = Z1 + 0.6 - BEND_Z0
 _tab = [(0.0, 0.0, 0.0)]
 _N = 400
@@ -429,7 +437,9 @@ scn.camera = cam
 VIEWS = {"BambooRod": [("side", Vector((-1.0, 0.0, 0.05)), None, None), ("back", Vector((1.0, 0.0, 0.05)), None, None),
                        ("ref", Vector((-1.0, 0.25, 0.1)), None, None),
                        ("grip", Vector((-1.0, -0.2, 0.15)), Vector((0, -0.12, 0.1)), 2.4),
-                       ("tip", Vector((-1.0, 0.0, 0.1)), None, 2.0)],
+                       ("tip", Vector((-1.0, 0.0, 0.1)), None, 2.0),
+                       ("reel", Vector((-1.0, -0.35, 0.25)), Vector((0, -0.3, 0.6)), 1.8),
+                       ("hold", Vector((-0.55, -0.6, -0.35)), Vector((0, -0.2, 1.4)), 5.5)],
          "AcornBobber": [("side", Vector((-1.0, -0.3, 0.25)), None, None), ("top", Vector((-0.4, -0.4, 1.0)), None, None)]}
 for model, objs in by_model.items():
     tri = 0
